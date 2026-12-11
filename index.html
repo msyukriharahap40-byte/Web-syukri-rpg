@@ -224,7 +224,7 @@
 
         <div id="lobbyPreview" style="background:#1e293b; border:1px solid #334155; border-radius:10px; padding:9px; margin-top:8px; font-size:0.78rem; color:#cbd5e1; line-height:1.45;">
           📘 Mapel Terpilih: <b id="previewSubjLabel" style="color:var(--accent);">Bahasa Indonesia</b> • Target Tuntas: <b>3 Soal Benar</b>, <b>4 Sampah</b>, <b>1 Bantu Nenek</b>.<br/>
-          🕹️ Usap layar 3D untuk memutar sudut pandang; dorong analog kiri / tombol arah sesuai arah layar.
+          🧱 Dinding bangunan, gunung, dan pohon bersifat padat (tidak bisa ditembus); masuk ruangan lewat pintu.
         </div>
 
         <button class="btn btn-primary" style="margin-top:12px;" onclick="proceedStudentLobby()">🎒 MASUK KE RUANG TUNGGU</button>
@@ -274,9 +274,9 @@
       </div>
       <div style="background:#1e293b; padding:12px; border-radius:12px; margin:10px 0; font-size:0.82rem; text-align:left; line-height:1.45;">
         ✅ <b>Panduan Bermain Kota 3D & Target Nilai:</b><br/>
-        • 👆 <b>Geser Layar / Kamera:</b> Usap ke kanan untuk mengarah ke kanan, usap ke kiri untuk mengarah ke kiri.<br/>
-        • 🕹️ <b>Analog Kiri / WASD:</b> Bergerak relatif terhadap arah kamera di layar.<br/>
-        • ❓ <b>Buka Soal Saat Mendekat:</b> Datangi pilar/tanda <b>❓</b> lalu klik tombol <b>❓ Buka Soal di Sini!</b>.<br/>
+        • 👆 <b>Geser Layar / Kamera:</b> Usap ke kanan untuk mengarah ke kanan, usap ke kiri untuk mengarah ke kiri dengan halus.<br/>
+        • 🕹️ <b>Analog Kiri / WASD:</b> Bergerak mulus kecepatan normal sesuai arah kamera di layar.<br/>
+        • 🧱 <b>Dinding Padat:</b> Tidak bisa menembus dinding rumah/masjid/gunung/pohon; dekati pintu lalu tekan <b>Masuk Ruangan</b>.<br/>
         • 👗 <b>Toko Baju:</b> Masuk ke Toko Baju untuk membeli & mengganti kostum menggunakan Koin.<br/>
         • ♻️ <b>Sampah & 👵 Nenek:</b> Pungut sampah & antar Nenek ke lingkaran hijau tujuan.
       </div>
@@ -476,14 +476,14 @@
     };
 
     const SKINS = [
-      { id: "sd_standard", name: "Seragam SD / Muslimah", price: 0, shirt: "#ffffff", bottomMale: "#dc2626", bottomFemale: "#f1f5f9", hijab: "#ffffff", hair: "#1e293b", accent: "#1d4ed8", swatch: "#ef4444" },
-      { id: "olahraga_juara", name: "Kostum Olahraga Kota", price: 15, shirt: "#0ea5e9", bottomMale: "#0f172a", bottomFemale: "#1e293b", hijab: "#e0f2fe", hair: "#0f172a", accent: "#facc15", swatch: "#0ea5e9" },
+      { id: "sd_standard", name: "Seragam SD / Muslimah", price: 0, shirt: "#f8fafc", bottomMale: "#b91c1c", bottomFemale: "#e2e8f0", hijab: "#f8fafc", hair: "#1e293b", accent: "#1d4ed8", swatch: "#ef4444" },
+      { id: "olahraga_juara", name: "Kostum Olahraga Kota", price: 15, shirt: "#0284c7", bottomMale: "#1e293b", bottomFemale: "#334155", hijab: "#bae6fd", hair: "#0f172a", accent: "#eab308", swatch: "#0ea5e9" },
       { id: "batik_nusantara", name: "Batik Nusantara", price: 20, shirt: "#d97706", bottomMale: "#451a03", bottomFemale: "#78350f", hijab: "#fef3c7", hair: "#292524", accent: "#b45309", swatch: "#f59e0b" },
-      { id: "hijau_madrasah", name: "Hijau Madrasah", price: 25, shirt: "#10b981", bottomMale: "#064e3b", bottomFemale: "#047857", hijab: "#d1fae5", hair: "#1e293b", accent: "#059669", swatch: "#10b981" },
-      { id: "biru_pramuka", name: "Biru Pramuka", price: 30, shirt: "#38bdf8", bottomMale: "#1e3a8a", bottomFemale: "#1d4ed8", hijab: "#e0f2fe", hair: "#0f172a", accent: "#0284c7", swatch: "#2563eb" },
-      { id: "adat_karo_melayu", name: "Busana Adat & Budaya", price: 35, shirt: "#dc2626", bottomMale: "#1e293b", bottomFemale: "#991b1b", hijab: "#fef08a", hair: "#1e293b", accent: "#facc15", swatch: "#e11d48" },
-      { id: "ungu_santri", name: "Ungu Santri Cilik", price: 40, shirt: "#a855f7", bottomMale: "#4c1d95", bottomFemale: "#6b21a8", hijab: "#f3e8ff", hair: "#1e1b4b", accent: "#7e22ce", swatch: "#a855f7" },
-      { id: "guru_wibawa", name: "Busana Guru (Baju Koko/Jas)", price: 50, shirt: "#0f172a", bottomMale: "#1e293b", bottomFemale: "#334155", hijab: "#fde68a", hair: "#0f172a", accent: "#f59e0b", swatch: "#eab308" }
+      { id: "hijau_madrasah", name: "Hijau Madrasah", price: 25, shirt: "#059669", bottomMale: "#064e3b", bottomFemale: "#047857", hijab: "#d1fae5", hair: "#1e293b", accent: "#10b981", swatch: "#10b981" },
+      { id: "biru_pramuka", name: "Biru Pramuka", price: 30, shirt: "#2563eb", bottomMale: "#1e3a8a", bottomFemale: "#1d4ed8", hijab: "#dbeafe", hair: "#0f172a", accent: "#0284c7", swatch: "#2563eb" },
+      { id: "adat_karo_melayu", name: "Busana Adat & Budaya", price: 35, shirt: "#dc2626", bottomMale: "#1e293b", bottomFemale: "#991b1b", hijab: "#fef08a", hair: "#1e293b", accent: "#eab308", swatch: "#e11d48" },
+      { id: "ungu_santri", name: "Ungu Santri Cilik", price: 40, shirt: "#9333ea", bottomMale: "#4c1d95", bottomFemale: "#6b21a8", hijab: "#f3e8ff", hair: "#1e1b4b", accent: "#7e22ce", swatch: "#a855f7" },
+      { id: "guru_wibawa", name: "Busana Guru (Baju Koko/Jas)", price: 50, shirt: "#1e293b", bottomMale: "#0f172a", bottomFemale: "#334155", hijab: "#fde68a", hair: "#0f172a", accent: "#f59e0b", swatch: "#eab308" }
     ];
 
     const WORLD_W = 5800;
@@ -507,14 +507,20 @@
     };
 
     const player = {
-      x: SPAWN_POINT.x, y: SPAWN_POINT.y, yaw: 0, speed: 6.4,
-      moving: false, walkPhase: 0, stepAccum: 0, safe: true, inWater: false
+      x: SPAWN_POINT.x, y: SPAWN_POINT.y,
+      vx: 0, vy: 0,
+      yaw: 0, targetYaw: 0,
+      speed: 3.15,
+      moving: false, walkPhase: 0, safe: true, inWater: false
     };
 
-    // Sudut kamera orbit (0 = kamera berada di +Z melihat ke -Z; camYaw bertambah ke kiri, berkurang ke kanan)
     let camYaw = 0;
+    let targetCamYaw = 0;
     let camPitch = 0.52;
+    let targetCamPitch = 0.52;
     const camDist = 26;
+    const smoothCamPos = new THREE.Vector3(0, 14, 24);
+    const smoothLookAt = new THREE.Vector3(0, 1.8, 0);
 
     const SEA_X = 4350;
     const LAKE = { x: 1150, y: 3650, r: 560 };
@@ -541,11 +547,11 @@
     ];
 
     const BUILDINGS = [
-      { id: "mosque1", type: "mosque", name: "Masjid 1 Al-Ikhlas (Akidah, Fiqih & Qurdis)", x: 820, y: 780, w: 300, h: 230, doorX: 970, doorY: 1010, entryX: 400, entryY: 365, domeColor: "#10b981", wallColor: "#f8fafc" },
-      { id: "mosque2", type: "mosque", name: "Masjid 2 An-Nur (SKI & Tahfidz Juz 30)", x: 3250, y: 780, w: 300, h: 230, doorX: 3400, doorY: 1010, entryX: 400, entryY: 365, domeColor: "#f59e0b", wallColor: "#fef3c7" },
-      { id: "costume_house", type: "costume", name: "Toko Baju / Rumah Kostum", x: 2620, y: 1750, w: 230, h: 175, doorX: 2735, doorY: 1925, entryX: 400, entryY: 335, color: "#fbcfe8", roof: "#db2777" },
+      { id: "mosque1", type: "mosque", name: "Masjid 1 Al-Ikhlas (Akidah, Fiqih & Qurdis)", x: 820, y: 780, w: 300, h: 230, doorX: 970, doorY: 1010, entryX: 400, entryY: 365, domeColor: "#059669", wallColor: "#f1f5f9" },
+      { id: "mosque2", type: "mosque", name: "Masjid 2 An-Nur (SKI & Tahfidz Juz 30)", x: 3250, y: 780, w: 300, h: 230, doorX: 3400, doorY: 1010, entryX: 400, entryY: 365, domeColor: "#d97706", wallColor: "#fef3c7" },
+      { id: "costume_house", type: "costume", name: "Toko Baju / Rumah Kostum", x: 2620, y: 1750, w: 230, h: 175, doorX: 2735, doorY: 1925, entryX: 400, entryY: 335, color: "#f9a8d4", roof: "#be185d" },
       { id: "house1", type: "house", name: "Rumah Modern Kota (Bahasa & PKN)", x: 780, y: 1590, w: 240, h: 185, doorX: 900, doorY: 1775, entryX: 400, entryY: 375, color: "#e2e8f0", roof: "#334155" },
-      { id: "house2", type: "house", name: "Rumah Ruko Kota (SBK & Tahfidz)", x: 3220, y: 1590, w: 245, h: 185, doorX: 3342, doorY: 1775, entryX: 400, entryY: 375, color: "#fef08a", roof: "#1d4ed8" },
+      { id: "house2", type: "house", name: "Rumah Ruko Kota (SBK & Tahfidz)", x: 3220, y: 1590, w: 245, h: 185, doorX: 3342, doorY: 1775, entryX: 400, entryY: 375, color: "#fde68a", roof: "#1e40af" },
       { id: "house3", type: "house", name: "Rumah Klasik & Balai (IPAS, Akidah, Fiqih)", x: 3120, y: 3080, w: 250, h: 185, doorX: 3245, doorY: 3265, entryX: 400, entryY: 375, color: "#fed7aa", roof: "#7c2d12" }
     ];
 
@@ -576,16 +582,119 @@
 
     const WATER_ISLAND_SPOTS = QUESTION_SPOTS.filter(s => (s.id === "q_ipas_sea" || s.id === "q_ipas_lake") && s.indoor === null);
 
+    // --- TEKSTUR PROSEDURAL AGAR PERMUKAAN TERASA BERTEKSTUR ---
+    function makeProceduralTexture(type, baseHex, detailHex, accentHex = null) {
+      const c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 256;
+      const g = c.getContext("2d");
+      g.fillStyle = baseHex;
+      g.fillRect(0, 0, 256, 256);
+
+      if (type === "grass") {
+        for (let i = 0; i < 1800; i++) {
+          const x = Math.random() * 256;
+          const y = Math.random() * 256;
+          g.fillStyle = i % 3 === 0 ? detailHex : (accentHex || baseHex);
+          g.fillRect(x, y, 2, 6);
+        }
+      } else if (type === "water") {
+        g.strokeStyle = detailHex;
+        g.lineWidth = 2;
+        for (let y = 12; y < 256; y += 22) {
+          g.beginPath();
+          for (let x = 0; x <= 256; x += 16) {
+            const wy = y + Math.sin((x / 256) * Math.PI * 4 + y) * 3.5;
+            if (x === 0) g.moveTo(x, wy);
+            else g.lineTo(x, wy);
+          }
+          g.stroke();
+        }
+      } else if (type === "road") {
+        for (let i = 0; i < 2400; i++) {
+          const x = Math.random() * 256;
+          const y = Math.random() * 256;
+          g.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.14)";
+          g.fillRect(x, y, 2, 2);
+        }
+      } else if (type === "wall") {
+        g.strokeStyle = detailHex;
+        g.lineWidth = 2;
+        const rows = 8;
+        const rh = 256 / rows;
+        for (let r = 0; r < rows; r++) {
+          const y = r * rh;
+          g.beginPath();
+          g.moveTo(0, y);
+          g.lineTo(256, y);
+          g.stroke();
+          const offset = (r % 2) * 32;
+          for (let x = offset; x < 256; x += 64) {
+            g.beginPath();
+            g.moveTo(x, y);
+            g.lineTo(x, y + rh);
+            g.stroke();
+          }
+        }
+      } else if (type === "roof") {
+        g.strokeStyle = detailHex;
+        g.lineWidth = 2;
+        for (let y = 0; y < 256; y += 16) {
+          g.beginPath();
+          g.moveTo(0, y);
+          g.lineTo(256, y);
+          g.stroke();
+        }
+        for (let x = 0; x < 256; x += 16) {
+          g.beginPath();
+          g.moveTo(x, 0);
+          g.lineTo(x, 256);
+          g.stroke();
+        }
+      } else if (type === "rock") {
+        for (let i = 0; i < 420; i++) {
+          const x = Math.random() * 256;
+          const y = Math.random() * 256;
+          const sz = 2 + Math.random() * 6;
+          g.fillStyle = i % 2 === 0 ? detailHex : (accentHex || "rgba(0,0,0,0.16)");
+          g.beginPath();
+          g.arc(x, y, sz, 0, Math.PI * 2);
+          g.fill();
+        }
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    const grassTex = makeProceduralTexture("grass", "#22a04b", "#15803d", "#4ade80");
+    grassTex.repeat.set(32, 32);
+
+    const seaTex = makeProceduralTexture("water", "#0369a1", "rgba(186,230,253,0.35)");
+    seaTex.repeat.set(16, 28);
+
+    const lakeTex = makeProceduralTexture("water", "#0284c7", "rgba(224,242,254,0.4)");
+    lakeTex.repeat.set(8, 8);
+
+    const roadTex = makeProceduralTexture("road", "#334155", "#1e293b");
+    roadTex.repeat.set(24, 2);
+
+    const rockTex = makeProceduralTexture("rock", "#64748b", "#475569", "#94a3b8");
+    rockTex.repeat.set(4, 4);
+
+    const barkTex = makeProceduralTexture("wall", "#78350f", "#451a03");
+    barkTex.repeat.set(1, 3);
+
     // --- THREE.JS SCENE SETUP ---
-    const WORLD_SCALE = 0.06; // 1 unit 2D = 0.06 meter 3D
+    const WORLD_SCALE = 0.06;
     const to3X = (wx) => wx * WORLD_SCALE;
     const to3Z = (wy) => wy * WORLD_SCALE;
-    const to2X = (x3) => x3 / WORLD_SCALE;
-    const to2Y = (z3) => z3 / WORLD_SCALE;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#7dd3fc");
-    scene.fog = new THREE.FogExp2("#7dd3fc", 0.0028);
+    scene.fog = new THREE.FogExp2("#7dd3fc", 0.0024);
 
     const camera3D = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.2, 650);
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
@@ -594,7 +703,7 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-    const hemiLight = new THREE.HemisphereLight("#ffffff", "#3b82f6", 1.15);
+    const hemiLight = new THREE.HemisphereLight("#e0f2fe", "#14532d", 1.15);
     scene.add(hemiLight);
 
     const dirLight = new THREE.DirectionalLight("#fffbeb", 1.45);
@@ -615,58 +724,104 @@
     scene.add(outdoorGroup);
     scene.add(indoorGroup);
 
+    function lerpAngle(current, target, factor) {
+      let diff = ((target - current + Math.PI) % (Math.PI * 2)) - Math.PI;
+      if (diff < -Math.PI) diff += Math.PI * 2;
+      return current + diff * factor;
+    }
+
+    // Manusia 3D berproporsi jelas (kaki, celana/rok, baju, lengan, leher, kepala, rambut/hijab)
     function createCharMesh(skinId, gender = "male", isTeacher = false) {
       const sk = SKINS.find(s => s.id === skinId) || SKINS[0];
       const root = new THREE.Group();
 
-      const legGeo = new THREE.BoxGeometry(0.45, 0.85, 0.45);
-      const legMat = new THREE.MeshStandardMaterial({ color: gender === "female" && !isTeacher ? sk.bottomFemale : sk.bottomMale });
-      const leftLeg = new THREE.Mesh(legGeo, legMat);
-      leftLeg.position.set(-0.28, 0.425, 0);
-      leftLeg.castShadow = true;
-      const rightLeg = new THREE.Mesh(legGeo, legMat);
-      rightLeg.position.set(0.28, 0.425, 0);
-      rightLeg.castShadow = true;
+      const legMat = new THREE.MeshStandardMaterial({ color: gender === "female" && !isTeacher ? sk.bottomFemale : sk.bottomMale, roughness: 0.75 });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: "#1e293b", roughness: 0.5 });
+
+      const leftLeg = new THREE.Group();
+      leftLeg.position.set(-0.27, 0.85, 0);
+      const lLegMesh = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.78, 0.38), legMat);
+      lLegMesh.position.y = -0.39;
+      lLegMesh.castShadow = true;
+      const lShoe = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.14, 0.52), shoeMat);
+      lShoe.position.set(0, -0.8, 0.06);
+      leftLeg.add(lLegMesh, lShoe);
+
+      const rightLeg = new THREE.Group();
+      rightLeg.position.set(0.27, 0.85, 0);
+      const rLegMesh = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.78, 0.38), legMat);
+      rLegMesh.position.y = -0.39;
+      rLegMesh.castShadow = true;
+      const rShoe = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.14, 0.52), shoeMat);
+      rShoe.position.set(0, -0.8, 0.06);
+      rightLeg.add(rLegMesh, rShoe);
+
       root.add(leftLeg, rightLeg);
 
-      const torsoGeo = new THREE.BoxGeometry(1.1, 1.2, 0.65);
-      const torsoMat = new THREE.MeshStandardMaterial({ color: sk.shirt });
-      const torso = new THREE.Mesh(torsoGeo, torsoMat);
-      torso.position.set(0, 1.42, 0);
+      const shirtMat = new THREE.MeshStandardMaterial({ color: sk.shirt, roughness: 0.65 });
+      const accentMat = new THREE.MeshStandardMaterial({ color: sk.accent, roughness: 0.6 });
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.98, 1.05, 0.54), shirtMat);
+      torso.position.set(0, 1.38, 0);
       torso.castShadow = true;
       root.add(torso);
 
-      const armGeo = new THREE.BoxGeometry(0.36, 1.05, 0.36);
-      const leftArm = new THREE.Mesh(armGeo, torsoMat);
-      leftArm.position.set(-0.75, 1.45, 0);
-      leftArm.castShadow = true;
-      const rightArm = new THREE.Mesh(armGeo, torsoMat);
-      rightArm.position.set(0.75, 1.45, 0);
-      rightArm.castShadow = true;
+      // Kerah / dasi / aksen baju
+      const collar = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.24, 0.58), accentMat);
+      collar.position.set(0, 1.78, 0.02);
+      root.add(collar);
+
+      const skinMat = new THREE.MeshStandardMaterial({ color: "#f1c29b", roughness: 0.6 });
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.2, 12), skinMat);
+      neck.position.set(0, 1.98, 0);
+      root.add(neck);
+
+      const leftArm = new THREE.Group();
+      leftArm.position.set(-0.66, 1.82, 0);
+      const lSleeve = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.52, 0.32), shirtMat);
+      lSleeve.position.y = -0.22;
+      lSleeve.castShadow = true;
+      const lHand = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 10), skinMat);
+      lHand.position.y = -0.55;
+      leftArm.add(lSleeve, lHand);
+
+      const rightArm = new THREE.Group();
+      rightArm.position.set(0.66, 1.82, 0);
+      const rSleeve = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.52, 0.32), shirtMat);
+      rSleeve.position.y = -0.22;
+      rSleeve.castShadow = true;
+      const rHand = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 10), skinMat);
+      rHand.position.y = -0.55;
+      rightArm.add(rSleeve, rHand);
+
       root.add(leftArm, rightArm);
 
-      const headGeo = new THREE.BoxGeometry(0.92, 0.92, 0.92);
-      const headMat = new THREE.MeshStandardMaterial({ color: "#fed7aa" });
-      const head = new THREE.Mesh(headGeo, headMat);
-      head.position.set(0, 2.52, 0);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.46, 16, 16), skinMat);
+      head.scale.set(0.95, 1.05, 0.95);
+      head.position.set(0, 2.46, 0);
       head.castShadow = true;
       root.add(head);
 
       const isMuslimah = !isTeacher && gender === "female";
-      const capMat = new THREE.MeshStandardMaterial({ color: isMuslimah ? sk.hijab : sk.hair });
-      const cap = new THREE.Mesh(
-        isMuslimah ? new THREE.BoxGeometry(1.04, 1.05, 1.04) : new THREE.BoxGeometry(0.98, 0.36, 0.98),
-        capMat
-      );
-      cap.position.set(0, isMuslimah ? 2.52 : 2.95, isMuslimah ? -0.04 : 0);
-      root.add(cap);
+      const capMat = new THREE.MeshStandardMaterial({ color: isMuslimah ? sk.hijab : sk.hair, roughness: 0.7 });
+      if (isMuslimah) {
+        const hijab = new THREE.Mesh(new THREE.SphereGeometry(0.53, 16, 16), capMat);
+        hijab.scale.set(1.02, 1.12, 1.02);
+        hijab.position.set(0, 2.44, -0.03);
+        hijab.castShadow = true;
+        root.add(hijab);
+      } else {
+        const hair = new THREE.Mesh(new THREE.SphereGeometry(0.49, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.6), capMat);
+        hair.position.set(0, 2.5, -0.02);
+        hair.castShadow = true;
+        root.add(hair);
+      }
 
       const eyeMat = new THREE.MeshBasicMaterial({ color: "#0f172a" });
-      const eyeGeo = new THREE.BoxGeometry(0.14, 0.14, 0.1);
+      const eyeGeo = new THREE.SphereGeometry(0.065, 8, 8);
       const lEye = new THREE.Mesh(eyeGeo, eyeMat);
-      lEye.position.set(-0.22, 2.55, 0.47);
+      lEye.position.set(-0.16, 2.48, 0.42);
       const rEye = new THREE.Mesh(eyeGeo, eyeMat);
-      rEye.position.set(0.22, 2.55, 0.47);
+      rEye.position.set(0.16, 2.48, 0.42);
       root.add(lEye, rEye);
 
       if (isTeacher) {
@@ -683,15 +838,75 @@
       return root;
     }
 
+    // Hewan malam (Harimau, Gajah, Dinosaurus) berbentuk lebih jelas
+    function createAnimalMesh(kind, colorHex) {
+      const grp = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.7 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: "#1e293b", roughness: 0.8 });
+
+      if (kind === "elephant") {
+        const body = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.2, 3.6), mat);
+        body.position.set(0, 1.6, 0);
+        body.castShadow = true;
+        const head = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.8, 1.7), mat);
+        head.position.set(0, 1.9, 2.2);
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.18, 2.1, 10), mat);
+        trunk.rotation.x = Math.PI * 0.35;
+        trunk.position.set(0, 1.0, 3.1);
+        const earL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.4, 1.1), mat);
+        earL.position.set(-1.05, 2.0, 2.0);
+        const earR = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.4, 1.1), mat);
+        earR.position.set(1.05, 2.0, 2.0);
+        grp.add(body, head, trunk, earL, earR);
+      } else if (kind === "dino") {
+        const body = new THREE.Mesh(new THREE.BoxGeometry(1.9, 2.0, 3.2), mat);
+        body.position.set(0, 1.4, 0);
+        body.castShadow = true;
+        const neck = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.0, 1.1), mat);
+        neck.position.set(0, 2.5, 1.4);
+        neck.rotation.x = 0.25;
+        const head = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.0, 2.0), mat);
+        head.position.set(0, 3.3, 2.1);
+        const tail = new THREE.Mesh(new THREE.ConeGeometry(0.85, 3.6, 8), mat);
+        tail.position.set(0, 1.4, -2.9);
+        tail.rotation.x = -Math.PI * 0.45;
+        grp.add(body, neck, head, tail);
+      } else {
+        // Harimau
+        const body = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.35, 3.0), mat);
+        body.position.set(0, 1.1, 0);
+        body.castShadow = true;
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.8, 0.35), darkMat);
+        stripe.position.set(0, 1.2, 0);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.15, 1.3), mat);
+        head.position.set(0, 1.5, 1.8);
+        const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.08, 2.0, 8), mat);
+        tail.rotation.x = Math.PI * 0.35;
+        tail.position.set(0, 1.4, -2.1);
+        grp.add(body, stripe, head, tail);
+      }
+
+      const legGeo = new THREE.BoxGeometry(0.45, 1.0, 0.45);
+      [[-0.75, 0.5, 1.1], [0.75, 0.5, 1.1], [-0.75, 0.5, -1.1], [0.75, 0.5, -1.1]].forEach(([lx, ly, lz]) => {
+        const leg = new THREE.Mesh(legGeo, mat);
+        leg.position.set(lx, ly, lz);
+        leg.castShadow = true;
+        grp.add(leg);
+      });
+
+      return grp;
+    }
+
     function animateCharMesh(mesh, phase, moving) {
       if (!mesh || !mesh.userData) return;
       const { leftLeg, rightLeg, leftArm, rightArm } = mesh.userData;
-      const swing = moving ? Math.sin(phase) * 0.65 : 0;
-      leftLeg.rotation.x = swing;
-      rightLeg.rotation.x = -swing;
-      leftArm.rotation.x = -swing * 0.7;
-      rightArm.rotation.x = swing * 0.7;
-      mesh.position.y = moving ? Math.abs(Math.sin(phase)) * 0.18 : 0;
+      const swing = moving ? Math.sin(phase) * 0.55 : 0;
+      leftLeg.rotation.x = lerpAngle(leftLeg.rotation.x, swing, 0.25);
+      rightLeg.rotation.x = lerpAngle(rightLeg.rotation.x, -swing, 0.25);
+      leftArm.rotation.x = lerpAngle(leftArm.rotation.x, -swing * 0.65, 0.25);
+      rightArm.rotation.x = lerpAngle(rightArm.rotation.x, swing * 0.65, 0.25);
+      const targetBob = moving ? Math.abs(Math.sin(phase)) * 0.12 : 0;
+      mesh.position.y += (targetBob - mesh.position.y) * 0.25;
     }
 
     let playerMesh3D = null;
@@ -711,6 +926,7 @@
     let lampLights3D = [];
 
     let trees = [];
+    let solidObstacles = [];
     let trashes = [];
     let boats = [];
     let sharks = [];
@@ -718,7 +934,7 @@
     let vehicles = [];
     let pocongs = [];
     let nightPredators = [];
-    let grandma = { x: 1500, y: 2210, vx: 0.9, vy: 0.4, yaw: 0, needsHelp: true, cooldown: 0, dropOffX: 1500, dropOffY: 2560 };
+    let grandma = { x: 1500, y: 2210, vx: 0.45, vy: 0.2, yaw: 0, needsHelp: true, cooldown: 0, dropOffX: 1500, dropOffY: 2560 };
     let bots = [];
     let remotePeers = {};
     let channel = null;
@@ -734,21 +950,30 @@
       clearGroup(indoorGroup);
       const b = BUILDINGS.find(item => item.id === buildingId);
 
+      const floorTex = makeProceduralTexture(
+        "roof",
+        b?.type === "mosque" ? "#065f46" : (b?.type === "costume" ? "#831843" : "#78350f"),
+        "rgba(255,255,255,0.14)"
+      );
+      floorTex.repeat.set(6, 4);
+
       const floor = new THREE.Mesh(
         new THREE.BoxGeometry(36, 0.5, 26),
-        new THREE.MeshStandardMaterial({ color: b?.type === "mosque" ? "#065f46" : (b?.type === "costume" ? "#831843" : "#78350f") })
+        new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.6 })
       );
       floor.position.set(24, -0.25, 18);
       floor.receiveShadow = true;
       indoorGroup.add(floor);
 
-      const wallMat = new THREE.MeshStandardMaterial({ color: "#e2e8f0" });
-      const backWall = new THREE.Mesh(new THREE.BoxGeometry(36, 6, 0.6), wallMat);
-      backWall.position.set(24, 3, 5);
-      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.6, 6, 26), wallMat);
-      leftWall.position.set(6, 3, 18);
-      const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.6, 6, 26), wallMat);
-      rightWall.position.set(42, 3, 18);
+      const wallTex = makeProceduralTexture("wall", "#f1f5f9", "#cbd5e1");
+      wallTex.repeat.set(6, 2);
+      const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.75 });
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(36, 6.5, 0.6), wallMat);
+      backWall.position.set(24, 3.25, 5);
+      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.6, 6.5, 26), wallMat);
+      leftWall.position.set(6, 3.25, 18);
+      const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.6, 6.5, 26), wallMat);
+      rightWall.position.set(42, 3.25, 18);
       indoorGroup.add(backWall, leftWall, rightWall);
 
       const exitPad = new THREE.Mesh(
@@ -774,8 +999,58 @@
       scene.add(playerMesh3D);
     }
 
+    // --- KOLISI PADAT (ANTI TEMBUS DINDING / GUNUNG / POHON) ---
+    function resolveSolidCollisions(prevX, prevY, radius = 24) {
+      if (state.insideBuilding) return;
+
+      for (const obs of solidObstacles) {
+        if (obs.kind === "rect") {
+          const halfW = obs.w / 2;
+          const halfH = obs.h / 2;
+          const minX = obs.cx - halfW;
+          const maxX = obs.cx + halfW;
+          const minY = obs.cy - halfH;
+          const maxY = obs.cy + halfH;
+
+          const closestX = Math.max(minX, Math.min(player.x, maxX));
+          const closestY = Math.max(minY, Math.min(player.y, maxY));
+          const dx = player.x - closestX;
+          const dy = player.y - closestY;
+          const distSq = dx * dx + dy * dy;
+
+          if (distSq < radius * radius) {
+            const dist = Math.sqrt(distSq);
+            if (dist > 0.0001) {
+              const overlap = radius - dist;
+              player.x += (dx / dist) * overlap;
+              player.y += (dy / dist) * overlap;
+            } else {
+              player.x = prevX;
+              player.y = prevY;
+            }
+          }
+        } else if (obs.kind === "circle") {
+          const dx = player.x - obs.cx;
+          const dy = player.y - obs.cy;
+          const dist = Math.hypot(dx, dy);
+          const minDist = radius + obs.r;
+          if (dist < minDist) {
+            if (dist > 0.0001) {
+              const push = minDist - dist;
+              player.x += (dx / dist) * push;
+              player.y += (dy / dist) * push;
+            } else {
+              player.x = prevX;
+              player.y = prevY;
+            }
+          }
+        }
+      }
+    }
+
     function buildWorld() {
       clearGroup(outdoorGroup);
+      solidObstacles = [];
       lampLights3D = [];
       trashMeshes3D = [];
       boatMeshes3D = [];
@@ -790,7 +1065,7 @@
       const seaW = WORLD_W - SEA_X;
       const landGround = new THREE.Mesh(
         new THREE.BoxGeometry(to3X(SEA_X), 1, to3Z(WORLD_H)),
-        new THREE.MeshStandardMaterial({ color: "#16a34a" })
+        new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.85 })
       );
       landGround.position.set(to3X(SEA_X / 2), -0.5, to3Z(WORLD_H / 2));
       landGround.receiveShadow = true;
@@ -798,26 +1073,29 @@
 
       const seaGround = new THREE.Mesh(
         new THREE.BoxGeometry(to3X(seaW), 1, to3Z(WORLD_H)),
-        new THREE.MeshStandardMaterial({ color: "#0284c7", roughness: 0.25 })
+        new THREE.MeshStandardMaterial({ map: seaTex, roughness: 0.25, metalness: 0.1 })
       );
       seaGround.position.set(to3X(SEA_X + seaW / 2), -0.65, to3Z(WORLD_H / 2));
       outdoorGroup.add(seaGround);
 
       const lakeDisc = new THREE.Mesh(
         new THREE.CylinderGeometry(to3X(LAKE.r), to3X(LAKE.r), 0.4, 36),
-        new THREE.MeshStandardMaterial({ color: "#0369a1", roughness: 0.25 })
+        new THREE.MeshStandardMaterial({ map: lakeTex, roughness: 0.25, metalness: 0.1 })
       );
       lakeDisc.position.set(to3X(LAKE.x), -0.1, to3Z(LAKE.y));
       outdoorGroup.add(lakeDisc);
 
+      const lakeBridgeTex = makeProceduralTexture("roof", "#92400e", "#451a03");
+      lakeBridgeTex.repeat.set(6, 2);
       const lakeBridge3D = new THREE.Mesh(
-        new THREE.BoxGeometry(to3X(LAKE_BRIDGE.w), 0.5, to3X(LAKE_BRIDGE.h)),
-        new THREE.MeshStandardMaterial({ color: "#b45309" })
+        new THREE.BoxGeometry(to3X(LAKE_BRIDGE.w), 0.55, to3X(LAKE_BRIDGE.h)),
+        new THREE.MeshStandardMaterial({ map: lakeBridgeTex, roughness: 0.75 })
       );
-      lakeBridge3D.position.set(to3X(LAKE_BRIDGE.x + LAKE_BRIDGE.w / 2), 0.25, to3Z(LAKE_BRIDGE.y + LAKE_BRIDGE.h / 2));
+      lakeBridge3D.position.set(to3X(LAKE_BRIDGE.x + LAKE_BRIDGE.w / 2), 0.28, to3Z(LAKE_BRIDGE.y + LAKE_BRIDGE.h / 2));
+      lakeBridge3D.castShadow = true;
       outdoorGroup.add(lakeBridge3D);
 
-      const roadMat = new THREE.MeshStandardMaterial({ color: "#334155" });
+      const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.85 });
       const roadH = new THREE.Mesh(new THREE.BoxGeometry(to3X(SEA_X), 0.25, to3Z(160)), roadMat);
       roadH.position.set(to3X(SEA_X / 2), 0.12, to3Z(2400));
       roadH.receiveShadow = true;
@@ -826,90 +1104,182 @@
       roadV.receiveShadow = true;
       outdoorGroup.add(roadH, roadV);
 
+      const soccerTex = makeProceduralTexture("grass", "#16a34a", "#15803d", "#86efac");
+      soccerTex.repeat.set(8, 5);
       const soccerPitch = new THREE.Mesh(
         new THREE.BoxGeometry(to3X(SOCCER_FIELD.w), 0.22, to3Z(SOCCER_FIELD.h)),
-        new THREE.MeshStandardMaterial({ color: "#22c55e" })
+        new THREE.MeshStandardMaterial({ map: soccerTex, roughness: 0.75 })
       );
       soccerPitch.position.set(to3X(SOCCER_FIELD.x + SOCCER_FIELD.w / 2), 0.11, to3Z(SOCCER_FIELD.y + SOCCER_FIELD.h / 2));
       outdoorGroup.add(soccerPitch);
 
       soccerBallMesh3D = new THREE.Mesh(
         new THREE.SphereGeometry(0.75, 16, 16),
-        new THREE.MeshStandardMaterial({ color: "#ffffff" })
+        new THREE.MeshStandardMaterial({ color: "#f8fafc", roughness: 0.4 })
       );
       soccerBallMesh3D.castShadow = true;
       outdoorGroup.add(soccerBallMesh3D);
 
+      const parkTex = makeProceduralTexture("road", "#475569", "#1e293b");
+      parkTex.repeat.set(4, 3);
       const parkPad = new THREE.Mesh(
         new THREE.BoxGeometry(to3X(PARKING_LOT.w), 0.22, to3Z(PARKING_LOT.h)),
-        new THREE.MeshStandardMaterial({ color: "#475569" })
+        new THREE.MeshStandardMaterial({ map: parkTex, roughness: 0.8 })
       );
       parkPad.position.set(to3X(PARKING_LOT.x + PARKING_LOT.w / 2), 0.11, to3Z(PARKING_LOT.y + PARKING_LOT.h / 2));
       outdoorGroup.add(parkPad);
 
+      // Gunung berlapis puncak + tekstur batu + kolisi padat
       MOUNTAINS.forEach(mt => {
-        const peak = new THREE.Mesh(
-          new THREE.ConeGeometry(to3X(Math.min(mt.w, mt.h) * 0.52), 18, 6),
-          new THREE.MeshStandardMaterial({ color: mt.snow ? "#94a3b8" : "#57534e", flatShading: true })
+        const mGroup = new THREE.Group();
+        const baseR = to3X(Math.min(mt.w, mt.h) * 0.48);
+        const mainPeak = new THREE.Mesh(
+          new THREE.ConeGeometry(baseR, 21, 9),
+          new THREE.MeshStandardMaterial({ map: rockTex, roughness: 0.9, flatShading: true })
         );
-        peak.position.set(to3X(mt.x + mt.w / 2), 9, to3Z(mt.y + mt.h / 2));
-        peak.castShadow = true;
-        outdoorGroup.add(peak);
+        mainPeak.position.set(0, 10.5, 0);
+        mainPeak.castShadow = true;
+        mainPeak.receiveShadow = true;
+        mGroup.add(mainPeak);
+
+        const subPeak = new THREE.Mesh(
+          new THREE.ConeGeometry(baseR * 0.68, 14, 7),
+          new THREE.MeshStandardMaterial({ map: rockTex, roughness: 0.9, flatShading: true })
+        );
+        subPeak.position.set(baseR * 0.55, 7, baseR * 0.35);
+        subPeak.castShadow = true;
+        mGroup.add(subPeak);
+
+        if (mt.snow) {
+          const cap = new THREE.Mesh(
+            new THREE.ConeGeometry(baseR * 0.42, 7.5, 9),
+            new THREE.MeshStandardMaterial({ color: "#f8fafc", roughness: 0.65, flatShading: true })
+          );
+          cap.position.set(0, 17.2, 0);
+          mGroup.add(cap);
+        }
+
+        const cx = mt.x + mt.w / 2;
+        const cy = mt.y + mt.h / 2;
+        mGroup.position.set(to3X(cx), 0, to3Z(cy));
+        outdoorGroup.add(mGroup);
+
+        solidObstacles.push({
+          kind: "circle",
+          cx,
+          cy,
+          r: Math.min(mt.w, mt.h) * 0.44
+        });
       });
 
+      // Bangunan berdinding padat (ada celah di bagian pintu agar karakter tidak menembus dinding selain lewat pintu)
       BUILDINGS.forEach(b => {
         const bGroup = new THREE.Group();
         const bw = to3X(b.w);
         const bh = to3Z(b.h);
-        const wallH = b.type === "mosque" ? 9 : 6.5;
+        const wallH = b.type === "mosque" ? 9.5 : 6.8;
+        const wallTex = makeProceduralTexture("wall", b.type === "mosque" ? b.wallColor : b.color, "rgba(15,23,42,0.22)");
+        wallTex.repeat.set(4, 2);
+        const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.72 });
 
-        const body = new THREE.Mesh(
-          new THREE.BoxGeometry(bw, wallH, bh),
-          new THREE.MeshStandardMaterial({ color: b.type === "mosque" ? b.wallColor : b.color })
-        );
-        body.position.set(0, wallH / 2, 0);
-        body.castShadow = true;
-        body.receiveShadow = true;
-        bGroup.add(body);
+        // Dinding belakang, kiri, kanan penuh
+        const backWall = new THREE.Mesh(new THREE.BoxGeometry(bw, wallH, 0.5), wallMat);
+        backWall.position.set(0, wallH / 2, -bh / 2 + 0.25);
+        backWall.castShadow = true;
+        backWall.receiveShadow = true;
+
+        const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.5, wallH, bh), wallMat);
+        leftWall.position.set(-bw / 2 + 0.25, wallH / 2, 0);
+        leftWall.castShadow = true;
+
+        const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.5, wallH, bh), wallMat);
+        rightWall.position.set(bw / 2 - 0.25, wallH / 2, 0);
+        rightWall.castShadow = true;
+
+        // Dinding depan terbelah di sekitar pintu masuk
+        const doorW = 2.4;
+        const sideW = Math.max(0.5, (bw - doorW) / 2);
+        const frontLeft = new THREE.Mesh(new THREE.BoxGeometry(sideW, wallH, 0.5), wallMat);
+        frontLeft.position.set(-(doorW / 2 + sideW / 2), wallH / 2, bh / 2 - 0.25);
+        frontLeft.castShadow = true;
+
+        const frontRight = new THREE.Mesh(new THREE.BoxGeometry(sideW, wallH, 0.5), wallMat);
+        frontRight.position.set(doorW / 2 + sideW / 2, wallH / 2, bh / 2 - 0.25);
+        frontRight.castShadow = true;
+
+        const lintel = new THREE.Mesh(new THREE.BoxGeometry(doorW, wallH - 3.2, 0.5), wallMat);
+        lintel.position.set(0, 3.2 + (wallH - 3.2) / 2, bh / 2 - 0.25);
+
+        bGroup.add(backWall, leftWall, rightWall, frontLeft, frontRight, lintel);
 
         if (b.type === "mosque") {
           const dome = new THREE.Mesh(
-            new THREE.SphereGeometry(Math.min(bw, bh) * 0.32, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2),
-            new THREE.MeshStandardMaterial({ color: b.domeColor })
+            new THREE.SphereGeometry(Math.min(bw, bh) * 0.34, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2),
+            new THREE.MeshStandardMaterial({ color: b.domeColor, roughness: 0.4, metalness: 0.15 })
           );
           dome.position.set(0, wallH, 0);
+          dome.castShadow = true;
           bGroup.add(dome);
         } else {
+          const roofTex = makeProceduralTexture("roof", b.roof, "rgba(0,0,0,0.28)");
+          roofTex.repeat.set(4, 4);
           const roof = new THREE.Mesh(
-            new THREE.ConeGeometry(Math.max(bw, bh) * 0.62, 4.2, 4),
-            new THREE.MeshStandardMaterial({ color: b.roof })
+            new THREE.ConeGeometry(Math.max(bw, bh) * 0.64, 4.4, 4),
+            new THREE.MeshStandardMaterial({ map: roofTex, roughness: 0.75 })
           );
-          roof.position.set(0, wallH + 2.1, 0);
+          roof.position.set(0, wallH + 2.2, 0);
           roof.rotation.y = Math.PI / 4;
           roof.castShadow = true;
           bGroup.add(roof);
         }
 
-        bGroup.position.set(to3X(b.x + b.w / 2), 0, to3Z(b.y + b.h / 2));
+        const cx = b.x + b.w / 2;
+        const cy = b.y + b.h / 2;
+        bGroup.position.set(to3X(cx), 0, to3Z(cy));
         outdoorGroup.add(bGroup);
+
+        // Daftarkan dinding-dinding sebagai rintangan padat agar tidak bisa ditembus
+        solidObstacles.push(
+          { kind: "rect", cx, cy: b.y + 12, w: b.w, h: 24 },
+          { kind: "rect", cx: b.x + 12, cy, w: 24, h: b.h },
+          { kind: "rect", cx: b.x + b.w - 12, cy, w: 24, h: b.h },
+          { kind: "rect", cx: b.x + (b.w - 44) / 4, cy: b.y + b.h - 12, w: Math.max(16, (b.w - 44) / 2), h: 24 },
+          { kind: "rect", cx: b.x + b.w - (b.w - 44) / 4, cy: b.y + b.h - 12, w: Math.max(16, (b.w - 44) / 2), h: 24 }
+        );
       });
 
+      // Rumah Sakit padat
+      const hospTex = makeProceduralTexture("wall", "#f8fafc", "#cbd5e1");
+      hospTex.repeat.set(4, 2);
       const hospMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(to3X(HOSPITAL.w), 7, to3Z(HOSPITAL.h)),
-        new THREE.MeshStandardMaterial({ color: "#f8fafc" })
+        new THREE.BoxGeometry(to3X(HOSPITAL.w), 7.2, to3Z(HOSPITAL.h)),
+        new THREE.MeshStandardMaterial({ map: hospTex, roughness: 0.7 })
       );
-      hospMesh.position.set(to3X(HOSPITAL.x + HOSPITAL.w / 2), 3.5, to3Z(HOSPITAL.y + HOSPITAL.h / 2));
+      hospMesh.position.set(to3X(HOSPITAL.x + HOSPITAL.w / 2), 3.6, to3Z(HOSPITAL.y + HOSPITAL.h / 2));
+      hospMesh.castShadow = true;
       outdoorGroup.add(hospMesh);
+      solidObstacles.push({
+        kind: "rect",
+        cx: HOSPITAL.x + HOSPITAL.w / 2,
+        cy: HOSPITAL.y + HOSPITAL.h / 2,
+        w: HOSPITAL.w,
+        h: HOSPITAL.h
+      });
 
       for (let i = 0; i < 6; i++) {
         const lx = to3X(350 + i * 650);
         const lz = to3Z(2305);
+        const pole = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.14, 0.18, 5.2, 8),
+          new THREE.MeshStandardMaterial({ color: "#334155", metalness: 0.5, roughness: 0.4 })
+        );
+        pole.position.set(lx, 2.6, lz);
         const bulbMat = new THREE.MeshBasicMaterial({ color: "#fef08a" });
-        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 10), bulbMat);
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 10), bulbMat);
         bulb.position.set(lx, 5.2, lz);
         const pLight = new THREE.PointLight("#fde047", 0, 18);
         pLight.position.set(lx, 5, lz);
-        outdoorGroup.add(bulb, pLight);
+        outdoorGroup.add(pole, bulb, pLight);
         lampLights3D.push({ pLight, bulbMat });
       }
 
@@ -924,28 +1294,43 @@
         questionSpotMeshes3D.push({ spot: sp, gem });
       });
 
+      // Pohon jauh lebih tinggi dari manusia (tinggi ~10-14 unit 3D vs manusia ~2.8 unit 3D) + batang & mahkota berlapis + kolisi batang
       trees = [];
       for (let i = 0; i < 110; i++) {
         const tx = 180 + Math.random() * (SEA_X - 360);
         const ty = 180 + Math.random() * (WORLD_H - 360);
-        if ((ty > 2280 && ty < 2520) || (tx > 2280 && tx < 2520)) continue;
+        if ((ty > 2270 && ty < 2530) || (tx > 2270 && tx < 2530)) continue;
         if (Math.hypot(tx - LAKE.x, ty - LAKE.y) < LAKE.r + 120) continue;
+        if (Math.hypot(tx - SPAWN_POINT.x, ty - SPAWN_POINT.y) < 150) continue;
+
+        const scaleH = 1.0 + (i % 4) * 0.14;
         const tGroup = new THREE.Group();
         const trunk = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.32, 0.45, 2.2, 8),
-          new THREE.MeshStandardMaterial({ color: "#78350f" })
+          new THREE.CylinderGeometry(0.42 * scaleH, 0.65 * scaleH, 5.2 * scaleH, 8),
+          new THREE.MeshStandardMaterial({ map: barkTex, roughness: 0.9 })
         );
-        trunk.position.y = 1.1;
-        const crown = new THREE.Mesh(
-          new THREE.ConeGeometry(1.85, 4.2, 7),
-          new THREE.MeshStandardMaterial({ color: "#15803d" })
+        trunk.position.y = 2.6 * scaleH;
+        trunk.castShadow = true;
+
+        const crown1 = new THREE.Mesh(
+          new THREE.ConeGeometry(3.1 * scaleH, 5.2 * scaleH, 8),
+          new THREE.MeshStandardMaterial({ color: "#15803d", roughness: 0.8 })
         );
-        crown.position.y = 3.8;
-        crown.castShadow = true;
-        tGroup.add(trunk, crown);
+        crown1.position.y = 6.8 * scaleH;
+        crown1.castShadow = true;
+
+        const crown2 = new THREE.Mesh(
+          new THREE.ConeGeometry(2.3 * scaleH, 4.4 * scaleH, 8),
+          new THREE.MeshStandardMaterial({ color: "#16a34a", roughness: 0.78 })
+        );
+        crown2.position.y = 9.4 * scaleH;
+        crown2.castShadow = true;
+
+        tGroup.add(trunk, crown1, crown2);
         tGroup.position.set(to3X(tx), 0, to3Z(ty));
         outdoorGroup.add(tGroup);
         trees.push({ x: tx, y: ty });
+        solidObstacles.push({ kind: "circle", cx: tx, cy: ty, r: 16 * scaleH });
       }
 
       boats = [];
@@ -953,7 +1338,7 @@
         const bData = { id: i + 1, x: SEA_X + 45, y: 800 + i * 760, occupied: false };
         const bMesh = new THREE.Mesh(
           new THREE.BoxGeometry(2.6, 1.1, 4.4),
-          new THREE.MeshStandardMaterial({ color: "#92400e" })
+          new THREE.MeshStandardMaterial({ color: "#92400e", roughness: 0.7 })
         );
         bMesh.position.set(to3X(bData.x), 0.3, to3Z(bData.y));
         outdoorGroup.add(bMesh);
@@ -963,78 +1348,118 @@
 
       sharks = [];
       for (let i = 0; i < 5; i++) {
-        const sData = { x: SEA_X + 340 + (i % 2) * 440, y: 550 + i * 860, vx: (i % 2 === 0 ? 1.8 : -1.8), vy: 1.4 };
-        const sMesh = new THREE.Mesh(
-          new THREE.ConeGeometry(1.3, 4.6, 6),
-          new THREE.MeshStandardMaterial({ color: "#334155" })
+        const sData = { x: SEA_X + 340 + (i % 2) * 440, y: 550 + i * 860, vx: (i % 2 === 0 ? 1.1 : -1.1), vy: 0.85 };
+        const sGroup = new THREE.Group();
+        const body = new THREE.Mesh(
+          new THREE.ConeGeometry(1.15, 4.4, 8),
+          new THREE.MeshStandardMaterial({ color: "#475569", roughness: 0.5 })
         );
-        sMesh.rotation.x = Math.PI / 2;
-        sMesh.position.y = 0.2;
-        outdoorGroup.add(sMesh);
+        body.rotation.x = Math.PI / 2;
+        const fin = new THREE.Mesh(
+          new THREE.ConeGeometry(0.45, 1.3, 4),
+          new THREE.MeshStandardMaterial({ color: "#334155", roughness: 0.5 })
+        );
+        fin.position.set(0, 1.0, 0.2);
+        fin.rotation.x = -0.3;
+        sGroup.add(body, fin);
+        sGroup.position.y = 0.25;
+        outdoorGroup.add(sGroup);
         sharks.push(sData);
-        sharkMeshes3D.push({ data: sData, mesh: sMesh });
+        sharkMeshes3D.push({ data: sData, mesh: sGroup });
       }
 
       crocodiles = [];
       for (let i = 0; i < 3; i++) {
         const ang = (Math.PI * 2 * i) / 3;
         const cData = { x: LAKE.x + Math.cos(ang) * 320, y: LAKE.y + Math.sin(ang) * 320, angle: ang };
-        const cMesh = new THREE.Mesh(
-          new THREE.BoxGeometry(1.4, 0.75, 4.2),
-          new THREE.MeshStandardMaterial({ color: "#14532d" })
+        const cGroup = new THREE.Group();
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(1.35, 0.7, 3.6),
+          new THREE.MeshStandardMaterial({ map: rockTex, color: "#15803d", roughness: 0.75 })
         );
-        cMesh.position.y = 0.25;
-        outdoorGroup.add(cMesh);
+        const tail = new THREE.Mesh(
+          new THREE.ConeGeometry(0.55, 1.8, 6),
+          new THREE.MeshStandardMaterial({ color: "#166534", roughness: 0.75 })
+        );
+        tail.rotation.x = -Math.PI / 2;
+        tail.position.set(0, 0, -2.5);
+        cGroup.add(body, tail);
+        cGroup.position.y = 0.25;
+        outdoorGroup.add(cGroup);
         crocodiles.push(cData);
-        crocMeshes3D.push({ data: cData, mesh: cMesh });
+        crocMeshes3D.push({ data: cData, mesh: cGroup });
       }
 
       vehicles = [
-        { type: "car", x: 300, y: 2355, vx: 5.5, vy: 0, color: "#ef4444" },
-        { type: "moto", x: 1650, y: 2365, vx: 7.0, vy: 0, color: "#38bdf8" },
-        { type: "car", x: 3900, y: 2435, vx: -5.2, vy: 0, color: "#f59e0b" },
-        { type: "moto", x: 2850, y: 2445, vx: -6.8, vy: 0, color: "#10b981" },
-        { type: "car", x: 2355, y: 400, vx: 0, vy: 5.0, color: "#8b5cf6" },
-        { type: "moto", x: 2435, y: 3900, vx: 0, vy: -6.5, color: "#ec4899" }
+        { type: "car", x: 300, y: 2355, vx: 2.8, vy: 0, color: "#dc2626" },
+        { type: "moto", x: 1650, y: 2365, vx: 3.4, vy: 0, color: "#0284c7" },
+        { type: "car", x: 3900, y: 2435, vx: -2.7, vy: 0, color: "#d97706" },
+        { type: "moto", x: 2850, y: 2445, vx: -3.3, vy: 0, color: "#059669" },
+        { type: "car", x: 2355, y: 400, vx: 0, vy: 2.6, color: "#7c3aed" },
+        { type: "moto", x: 2435, y: 3900, vx: 0, vy: -3.2, color: "#db2777" }
       ];
       vehicles.forEach(v => {
-        const vMesh = new THREE.Mesh(
-          new THREE.BoxGeometry(v.type === "car" ? 3.4 : 1.6, 1.5, v.type === "car" ? 2.1 : 2.8),
-          new THREE.MeshStandardMaterial({ color: v.color })
+        const vGroup = new THREE.Group();
+        const chassis = new THREE.Mesh(
+          new THREE.BoxGeometry(v.type === "car" ? 3.5 : 1.5, v.type === "car" ? 1.2 : 1.1, v.type === "car" ? 2.1 : 2.7),
+          new THREE.MeshStandardMaterial({ color: v.color, roughness: 0.45, metalness: 0.2 })
         );
-        vMesh.position.y = 0.9;
-        vMesh.castShadow = true;
-        outdoorGroup.add(vMesh);
-        vehicleMeshes3D.push({ data: v, mesh: vMesh });
+        chassis.position.y = 0.75;
+        chassis.castShadow = true;
+        vGroup.add(chassis);
+        if (v.type === "car") {
+          const cabin = new THREE.Mesh(
+            new THREE.BoxGeometry(2.0, 0.95, 1.85),
+            new THREE.MeshStandardMaterial({ color: "#e2e8f0", roughness: 0.3 })
+          );
+          cabin.position.set(-0.2, 1.65, 0);
+          vGroup.add(cabin);
+        }
+        const wheelMat = new THREE.MeshStandardMaterial({ color: "#0f172a", roughness: 0.8 });
+        const wheelGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.35, 12);
+        wheelGeo.rotateZ(Math.PI / 2);
+        [[-1.1, 0.45, 1.05], [1.1, 0.45, 1.05], [-1.1, 0.45, -1.05], [1.1, 0.45, -1.05]].forEach(([wx, wy, wz]) => {
+          if (v.type === "moto" && Math.abs(wx) > 0.5) return;
+          const wMesh = new THREE.Mesh(wheelGeo, wheelMat);
+          wMesh.position.set(v.type === "moto" ? 0 : wx, wy, v.type === "moto" ? wx * 1.1 : wz);
+          vGroup.add(wMesh);
+        });
+        outdoorGroup.add(vGroup);
+        vehicleMeshes3D.push({ data: v, mesh: vGroup });
       });
 
       pocongs = [];
       for (let i = 0; i < 12; i++) {
         const ang = (Math.PI * 2 * i) / 12;
-        const pData = { x: SPAWN_POINT.x + Math.cos(ang) * 1150, y: SPAWN_POINT.y + Math.sin(ang) * 1150, hopPhase: Math.random() * Math.PI * 2, speed: 2.35 + (i % 3) * 0.3 };
-        const pMesh = new THREE.Mesh(
-          new THREE.CapsuleGeometry(0.65, 2.0, 6, 12),
-          new THREE.MeshStandardMaterial({ color: "#f8fafc", emissive: "#581c87", emissiveIntensity: 0.35 })
+        const pData = { x: SPAWN_POINT.x + Math.cos(ang) * 1150, y: SPAWN_POINT.y + Math.sin(ang) * 1150, hopPhase: Math.random() * Math.PI * 2, speed: 1.55 + (i % 3) * 0.15 };
+        const pGroup = new THREE.Group();
+        const shroud = new THREE.Mesh(
+          new THREE.CapsuleGeometry(0.62, 1.9, 8, 14),
+          new THREE.MeshStandardMaterial({ color: "#f8fafc", emissive: "#581c87", emissiveIntensity: 0.4, roughness: 0.8 })
         );
-        pMesh.visible = false;
-        outdoorGroup.add(pMesh);
+        shroud.position.y = 1.45;
+        const knot = new THREE.Mesh(
+          new THREE.SphereGeometry(0.24, 10, 10),
+          new THREE.MeshStandardMaterial({ color: "#e2e8f0" })
+        );
+        knot.position.y = 2.65;
+        pGroup.add(shroud, knot);
+        pGroup.visible = false;
+        outdoorGroup.add(pGroup);
         pocongs.push(pData);
-        pocongMeshes3D.push({ data: pData, mesh: pMesh });
+        pocongMeshes3D.push({ data: pData, mesh: pGroup });
       }
 
       nightPredators = [
-        { kind: "tiger", label: "🐅 Harimau Malam", x: 1420, y: 1450, yaw: 0, stepPhase: 0, speed: 2.55, hitDist: 34, penalty: -15, color: "#f97316" },
-        { kind: "tiger", label: "🐅 Harimau Malam", x: 3520, y: 2800, yaw: 0, stepPhase: 1.4, speed: 2.5, hitDist: 34, penalty: -15, color: "#ea580c" },
-        { kind: "elephant", label: "🐘 Gajah Malam", x: 1250, y: 2850, yaw: 0, stepPhase: 0.7, speed: 1.95, hitDist: 42, penalty: -15, color: "#64748b" },
-        { kind: "elephant", label: "🐘 Gajah Malam", x: 3780, y: 1420, yaw: 0, stepPhase: 2.1, speed: 1.95, hitDist: 42, penalty: -15, color: "#475569" },
-        { kind: "dino", label: "🦖 Dinosaurus Malam", x: 2900, y: 1950, yaw: 0, stepPhase: 1.1, speed: 2.45, hitDist: 44, penalty: -20, color: "#16a34a" },
-        { kind: "dino", label: "🦖 Dinosaurus Malam", x: 1850, y: 3350, yaw: 0, stepPhase: 2.5, speed: 2.45, hitDist: 44, penalty: -20, color: "#15803d" }
+        { kind: "tiger", label: "🐅 Harimau Malam", x: 1420, y: 1450, yaw: 0, stepPhase: 0, speed: 1.65, hitDist: 34, penalty: -15, color: "#ea580c" },
+        { kind: "tiger", label: "🐅 Harimau Malam", x: 3520, y: 2800, yaw: 0, stepPhase: 1.4, speed: 1.65, hitDist: 34, penalty: -15, color: "#c2410c" },
+        { kind: "elephant", label: "🐘 Gajah Malam", x: 1250, y: 2850, yaw: 0, stepPhase: 0.7, speed: 1.35, hitDist: 42, penalty: -15, color: "#64748b" },
+        { kind: "elephant", label: "🐘 Gajah Malam", x: 3780, y: 1420, yaw: 0, stepPhase: 2.1, speed: 1.35, hitDist: 42, penalty: -15, color: "#475569" },
+        { kind: "dino", label: "🦖 Dinosaurus Malam", x: 2900, y: 1950, yaw: 0, stepPhase: 1.1, speed: 1.6, hitDist: 44, penalty: -20, color: "#15803d" },
+        { kind: "dino", label: "🦖 Dinosaurus Malam", x: 1850, y: 3350, yaw: 0, stepPhase: 2.5, speed: 1.6, hitDist: 44, penalty: -20, color: "#166534" }
       ];
       nightPredators.forEach(pr => {
-        const prMesh = new THREE.Mesh(
-          new THREE.BoxGeometry(2.4, 2.2, 3.8),
-          new THREE.MeshStandardMaterial({ color: pr.color })
-        );
+        const prMesh = createAnimalMesh(pr.kind, pr.color);
         prMesh.visible = false;
         outdoorGroup.add(prMesh);
         predatorMeshes3D.push({ data: pr, mesh: prMesh });
@@ -1069,15 +1494,17 @@
       });
 
       rebuildPlayerMesh3D();
+      smoothCamPos.set(to3X(player.x), 14, to3Z(player.y) + 18);
+      smoothLookAt.set(to3X(player.x), 1.8, to3Z(player.y));
       syncEnvironmentLighting3D();
     }
 
     function syncEnvironmentLighting3D() {
       const night = state.isNight;
-      scene.background = new THREE.Color(night ? "#090d16" : "#7dd3fc");
-      scene.fog = new THREE.FogExp2(night ? "#090d16" : "#7dd3fc", night ? 0.0045 : 0.0028);
-      hemiLight.intensity = night ? 0.35 : 1.15;
-      dirLight.intensity = night ? 0.25 : 1.45;
+      scene.background = new THREE.Color(night ? "#0b1120" : "#7dd3fc");
+      scene.fog = new THREE.FogExp2(night ? "#0b1120" : "#7dd3fc", night ? 0.0038 : 0.0024);
+      hemiLight.intensity = night ? 0.42 : 1.15;
+      dirLight.intensity = night ? 0.32 : 1.45;
       lampLights3D.forEach(l => {
         l.pLight.intensity = night ? 3.5 : 0;
         l.bulbMat.color.set(night ? "#fde047" : "#cbd5e1");
@@ -1094,7 +1521,7 @@
         const item = { x: rx, y: ry, kind: kinds[i % kinds.length] };
         const mesh = new THREE.Mesh(
           new THREE.CylinderGeometry(0.45, 0.45, 0.9, 10),
-          new THREE.MeshStandardMaterial({ color: "#38bdf8", emissive: "#0284c7", emissiveIntensity: 0.35 })
+          new THREE.MeshStandardMaterial({ color: "#38bdf8", emissive: "#0284c7", emissiveIntensity: 0.35, roughness: 0.4 })
         );
         mesh.position.set(to3X(item.x), 0.55, to3Z(item.y));
         outdoorGroup.add(mesh);
@@ -1103,7 +1530,7 @@
       }
     }
 
-    // --- KONTROL KAMERA (GESER KIRI/KANAN SELARAS LAYAR) ---
+    // --- KONTROL KAMERA HALUS ---
     let isDraggingCam = false;
     let lastPointerX = 0;
     let lastPointerY = 0;
@@ -1122,9 +1549,8 @@
       lastPointerX = e.clientX;
       lastPointerY = e.clientY;
 
-      // Geser ke kanan (dx > 0) -> camYaw berkurang -> kamera memutar ke kanan layar
-      camYaw -= dx * 0.0065;
-      camPitch = Math.max(0.22, Math.min(1.15, camPitch + dy * 0.0045));
+      targetCamYaw -= dx * 0.0042;
+      targetCamPitch = Math.max(0.24, Math.min(1.1, targetCamPitch + dy * 0.0032));
     });
 
     window.addEventListener("pointerup", () => {
@@ -1753,7 +2179,7 @@
         state.insideBuilding = null;
         indoorGroup.visible = false;
         outdoorGroup.visible = true;
-        if (b) { player.x = b.doorX; player.y = b.doorY + 42; }
+        if (b) { player.x = b.doorX; player.y = b.doorY + 42; player.vx = 0; player.vy = 0; }
         showToast("🚪 Keluar ke area luar 3D.");
         return;
       }
@@ -1765,6 +2191,8 @@
           buildIndoorScene3D(b.id);
           player.x = b.entryX;
           player.y = b.entryY;
+          player.vx = 0;
+          player.vy = 0;
           showToast(`🚪 Masuk ke ${b.name}`);
           if (b.id === "costume_house") openCostumeModal();
           return;
@@ -1911,6 +2339,8 @@
       grandmaGoalMesh3D.visible = false;
       player.x = SPAWN_POINT.x;
       player.y = SPAWN_POINT.y;
+      player.vx = 0;
+      player.vy = 0;
       addScore(0, pointDelta, 0);
       showToast(`🔄 ${reasonMsg} Kembali ke titik spawn (${pointDelta} Poin)!`);
     }
@@ -1923,6 +2353,8 @@
       grandmaGoalMesh3D.visible = false;
       player.x = HOSPITAL.spawnX;
       player.y = HOSPITAL.spawnY;
+      player.vx = 0;
+      player.vy = 0;
       addScore(0, -20, 0);
       showToast(`🏥 ${reasonMsg} Spawn di Rumah Sakit (-20 Poin)!`);
     }
@@ -2004,8 +2436,16 @@
     };
 
     let lastSec = performance.now();
+    let lastFrameTime = performance.now();
+
     function update(now) {
       if (!state.running) return;
+      const rawDt = (now - lastFrameTime) / 16.6667;
+      lastFrameTime = now;
+      const dt = Math.min(2.0, Math.max(0.25, rawDt));
+
+      camYaw += (targetCamYaw - camYaw) * Math.min(1, 0.16 * dt);
+      camPitch += (targetCamPitch - camPitch) * Math.min(1, 0.16 * dt);
 
       if (now - lastSec >= 1000) {
         lastSec = now;
@@ -2030,7 +2470,6 @@
         }
       }
 
-      // Input layar: kanan layar (+x / +d / joystick kanan), depan layar (-y / +w / joystick atas)
       let screenRight = joyVec.x;
       let screenForward = -joyVec.y;
       if (keys["d"] || keys["arrowright"]) screenRight += 1;
@@ -2044,17 +2483,18 @@
       player.inWater = inWaterRaw && !state.ridingBoat;
 
       let curSpeed = player.speed;
-      if (state.ridingBoat) curSpeed = 8.4;
-      else if (player.inWater) curSpeed = 2.6;
+      if (state.ridingBoat) curSpeed = 4.6;
+      else if (player.inWater) curSpeed = 1.65;
 
-      if (screenRight !== 0 || screenForward !== 0) {
-        const len = Math.hypot(screenRight, screenForward);
-        const nr = screenRight / len;
-        const nf = screenForward / len;
+      let targetVx = 0;
+      let targetVz = 0;
+      const inputMag = Math.hypot(screenRight, screenForward);
 
-        // Vektor kamera ke karakter pada XZ: sin(camYaw), cos(camYaw)
-        // Vektor maju di layar = (-sin(camYaw), -cos(camYaw))
-        // Vektor kanan di layar = (cos(camYaw), -sin(camYaw))
+      if (inputMag > 0.04) {
+        const clampedMag = Math.min(1, inputMag);
+        const nr = screenRight / inputMag;
+        const nf = screenForward / inputMag;
+
         const fwdX = -Math.sin(camYaw);
         const fwdZ = -Math.cos(camYaw);
         const rightX = Math.cos(camYaw);
@@ -2063,11 +2503,27 @@
         const moveX3 = fwdX * nf + rightX * nr;
         const moveZ3 = fwdZ * nf + rightZ * nr;
 
-        player.yaw = Math.atan2(moveX3, moveZ3);
+        targetVx = moveX3 * curSpeed * clampedMag;
+        targetVz = moveZ3 * curSpeed * clampedMag;
+        player.targetYaw = Math.atan2(moveX3, moveZ3);
         player.moving = true;
-        player.x += (moveX3 * curSpeed) / WORLD_SCALE;
-        player.y += (moveZ3 * curSpeed) / WORLD_SCALE;
-        player.walkPhase += curSpeed * 0.14;
+      } else {
+        player.moving = false;
+      }
+
+      const accelFactor = Math.min(1, (inputMag > 0.04 ? 0.16 : 0.14) * dt);
+      player.vx += (targetVx - player.vx) * accelFactor;
+      player.vy += (targetVz - player.vy) * accelFactor;
+
+      const prevX = player.x;
+      const prevY = player.y;
+
+      const speedNow = Math.hypot(player.vx, player.vy);
+      if (speedNow > 0.04) {
+        player.x += (player.vx * dt) / WORLD_SCALE;
+        player.y += (player.vy * dt) / WORLD_SCALE;
+        player.walkPhase += speedNow * 0.042 * dt;
+        player.yaw = lerpAngle(player.yaw, player.targetYaw, Math.min(1, 0.15 * dt));
       } else {
         player.moving = false;
       }
@@ -2079,17 +2535,18 @@
       } else {
         player.x = Math.max(40, Math.min(WORLD_W - 40, player.x));
         player.y = Math.max(40, Math.min(WORLD_H - 40, player.y));
+        resolveSolidCollisions(prevX, prevY, 24);
 
         const distBall = Math.hypot(player.x - soccerBall.x, player.y - soccerBall.y);
         if (distBall < 42) {
           const ang = Math.atan2(soccerBall.y - player.y, soccerBall.x - player.x);
-          soccerBall.vx = Math.cos(ang) * 8;
-          soccerBall.vy = Math.sin(ang) * 8;
+          soccerBall.vx = Math.cos(ang) * 4.5;
+          soccerBall.vy = Math.sin(ang) * 4.5;
         }
-        soccerBall.x += soccerBall.vx;
-        soccerBall.y += soccerBall.vy;
-        soccerBall.vx *= 0.92;
-        soccerBall.vy *= 0.92;
+        soccerBall.x += soccerBall.vx * dt;
+        soccerBall.y += soccerBall.vy * dt;
+        soccerBall.vx *= Math.pow(0.93, dt);
+        soccerBall.vy *= Math.pow(0.93, dt);
         soccerBall.x = Math.max(SOCCER_FIELD.x + 20, Math.min(SOCCER_FIELD.x + SOCCER_FIELD.w - 20, soccerBall.x));
         soccerBall.y = Math.max(SOCCER_FIELD.y + 20, Math.min(SOCCER_FIELD.y + SOCCER_FIELD.h - 20, soccerBall.y));
 
@@ -2105,11 +2562,11 @@
         sharks.forEach(s => {
           const distP = Math.hypot(player.x - s.x, player.y - s.y);
           if (isInSea(player.x) && !state.ridingBoat && !onIsland && distP < 580) {
-            s.x += ((player.x - s.x) / distP) * 3.1;
-            s.y += ((player.y - s.y) / distP) * 3.1;
+            s.x += ((player.x - s.x) / distP) * 1.85 * dt;
+            s.y += ((player.y - s.y) / distP) * 1.85 * dt;
             if (distP < 34) sendToHospital("Digigit Hiu Ganas di Laut!");
           } else {
-            s.x += s.vx; s.y += s.vy;
+            s.x += s.vx * dt; s.y += s.vy * dt;
             if (s.x < SEA_X + 120 || s.x > WORLD_W - 90) s.vx *= -1;
             if (s.y < 150 || s.y > WORLD_H - 150) s.vy *= -1;
           }
@@ -2119,11 +2576,11 @@
           const distP = Math.hypot(player.x - c.x, player.y - c.y);
           if (isInLake(player.x, player.y) && !onIsland && !onLakeBridge && distP < 440) {
             c.angle = Math.atan2(player.y - c.y, player.x - c.x);
-            c.x += Math.cos(c.angle) * 2.9;
-            c.y += Math.sin(c.angle) * 2.9;
+            c.x += Math.cos(c.angle) * 1.75 * dt;
+            c.y += Math.sin(c.angle) * 1.75 * dt;
             if (distP < 32) sendToHospital("Digigit Buaya Danau!");
           } else {
-            c.angle = Math.atan2(c.y - LAKE.y, c.x - LAKE.x) + 0.015;
+            c.angle = Math.atan2(c.y - LAKE.y, c.x - LAKE.x) + 0.01 * dt;
             c.x = LAKE.x + Math.cos(c.angle) * 320;
             c.y = LAKE.y + Math.sin(c.angle) * 320;
           }
@@ -2131,7 +2588,7 @@
 
         const onBridge = BRIDGES.some(br => player.x >= br.x && player.x <= br.x + br.w && player.y >= br.y && player.y <= br.y + br.h);
         vehicles.forEach(v => {
-          v.x += v.vx; v.y += v.vy;
+          v.x += v.vx * dt; v.y += v.vy * dt;
           if (v.vx > 0 && v.x > SEA_X - 40) v.x = 40;
           if (v.vx < 0 && v.x < 40) v.x = SEA_X - 40;
           if (v.vy > 0 && v.y > WORLD_H - 40) v.y = 40;
@@ -2144,15 +2601,17 @@
         if (state.escortingGrandma) {
           const dx = player.x - grandma.x;
           const dy = player.y - grandma.y;
-          grandma.yaw = Math.atan2(dx, -dy);
-          grandma.x += dx * 0.14;
-          grandma.y += dy * 0.14;
+          const targetGYaw = Math.atan2(dx, -dy);
+          grandma.yaw = lerpAngle(grandma.yaw, targetGYaw, Math.min(1, 0.14 * dt));
+          grandma.x += dx * Math.min(1, 0.1 * dt);
+          grandma.y += dy * Math.min(1, 0.1 * dt);
         } else {
-          grandma.x += grandma.vx;
-          grandma.y += grandma.vy;
+          grandma.x += grandma.vx * dt;
+          grandma.y += grandma.vy * dt;
           if (grandma.x < 300 || grandma.x > 4050) grandma.vx *= -1;
           if (grandma.y < 300 || grandma.y > 4300 || (grandma.y > 2240 && grandma.y < 2540)) grandma.vy *= -1;
-          grandma.yaw = Math.atan2(grandma.vx, -grandma.vy);
+          const targetGYaw = Math.atan2(grandma.vx, -grandma.vy);
+          grandma.yaw = lerpAngle(grandma.yaw, targetGYaw, Math.min(1, 0.12 * dt));
         }
 
         let nearTeacher = state.role === "teacher";
@@ -2164,20 +2623,23 @@
 
         if (state.isNight) {
           pocongs.forEach(p => {
-            p.hopPhase += 0.15;
+            p.hopPhase += 0.1 * dt;
             const dist = Math.hypot(player.x - p.x, player.y - p.y);
             if (dist < 540 && !player.safe) {
-              p.x += ((player.x - p.x) / dist) * p.speed;
-              p.y += ((player.y - p.y) / dist) * p.speed;
+              p.x += ((player.x - p.x) / dist) * p.speed * dt;
+              p.y += ((player.y - p.y) / dist) * p.speed * dt;
               if (dist < 33) respawnToSpawnPoint(-10, "Terserang Pocong!");
             }
           });
           nightPredators.forEach(pred => {
-            pred.stepPhase += 0.18;
+            pred.stepPhase += 0.12 * dt;
             const dist = Math.hypot(player.x - pred.x, player.y - pred.y);
             if (dist < 600 && !player.safe) {
-              pred.x += ((player.x - pred.x) / dist) * pred.speed;
-              pred.y += ((player.y - pred.y) / dist) * pred.speed;
+              const dx = player.x - pred.x;
+              const dy = player.y - pred.y;
+              pred.x += (dx / dist) * pred.speed * dt;
+              pred.y += (dy / dist) * pred.speed * dt;
+              pred.yaw = lerpAngle(pred.yaw, Math.atan2(dx, dy), Math.min(1, 0.15 * dt));
               if (dist < pred.hitDist) respawnToSpawnPoint(pred.penalty, `Terserang ${pred.label}!`);
             }
           });
@@ -2185,8 +2647,8 @@
       }
 
       bots.forEach((b, i) => {
-        b.x += Math.cos(now * 0.001 + i) * 0.6;
-        b.y += Math.sin(now * 0.0012 + i) * 0.6;
+        b.x += Math.cos(now * 0.001 + i) * 0.35 * dt;
+        b.y += Math.sin(now * 0.0012 + i) * 0.35 * dt;
       });
 
       updateProximityAudio();
@@ -2218,12 +2680,15 @@
         const px3 = to3X(player.x);
         const pz3 = to3Z(player.y);
         if (playerMesh3D) {
-          playerMesh3D.position.set(px3, 0, pz3);
+          playerMesh3D.position.x += (px3 - playerMesh3D.position.x) * 0.25;
+          playerMesh3D.position.z += (pz3 - playerMesh3D.position.z) * 0.25;
           playerMesh3D.rotation.y = player.yaw;
           animateCharMesh(playerMesh3D, player.walkPhase, player.moving);
         }
-        camera3D.position.set(px3, 14, pz3 + 14);
-        camera3D.lookAt(px3, 1.5, pz3 - 2);
+        smoothCamPos.lerp(new THREE.Vector3(px3, 14, pz3 + 14), 0.14);
+        smoothLookAt.lerp(new THREE.Vector3(px3, 1.5, pz3 - 2), 0.18);
+        camera3D.position.copy(smoothCamPos);
+        camera3D.lookAt(smoothLookAt);
         renderer.render(scene, camera3D);
         drawMinimap();
         return;
@@ -2233,7 +2698,8 @@
       const pz3 = to3Z(player.y);
 
       if (playerMesh3D) {
-        playerMesh3D.position.set(px3, 0, pz3);
+        playerMesh3D.position.x += (px3 - playerMesh3D.position.x) * 0.25;
+        playerMesh3D.position.z += (pz3 - playerMesh3D.position.z) * 0.25;
         playerMesh3D.rotation.y = player.yaw;
         animateCharMesh(playerMesh3D, player.walkPhase, player.moving);
       }
@@ -2243,9 +2709,10 @@
       }
 
       if (grandmaMesh3D) {
-        grandmaMesh3D.position.set(to3X(grandma.x), 0, to3Z(grandma.y));
+        grandmaMesh3D.position.x += (to3X(grandma.x) - grandmaMesh3D.position.x) * 0.2;
+        grandmaMesh3D.position.z += (to3Z(grandma.y) - grandmaMesh3D.position.z) * 0.2;
         grandmaMesh3D.rotation.y = grandma.yaw;
-        animateCharMesh(grandmaMesh3D, now * 0.008, true);
+        animateCharMesh(grandmaMesh3D, now * 0.006, true);
       }
 
       boatMeshes3D.forEach(({ data, mesh }) => {
@@ -2253,7 +2720,7 @@
       });
 
       sharkMeshes3D.forEach(({ data, mesh }) => {
-        mesh.position.set(to3X(data.x), 0.2, to3Z(data.y));
+        mesh.position.set(to3X(data.x), 0.25, to3Z(data.y));
         mesh.rotation.y = Math.atan2(data.vx, data.vy);
       });
 
@@ -2263,19 +2730,19 @@
       });
 
       vehicleMeshes3D.forEach(({ data, mesh }) => {
-        mesh.position.set(to3X(data.x), 0.9, to3Z(data.y));
+        mesh.position.set(to3X(data.x), 0, to3Z(data.y));
         mesh.rotation.y = Math.atan2(data.vx, data.vy);
       });
 
       questionSpotMeshes3D.forEach(({ spot, gem }) => {
-        gem.position.y = 2.4 + Math.sin(now * 0.005 + spot.x) * 0.35;
-        gem.rotation.y += 0.03;
+        gem.position.y = 2.4 + Math.sin(now * 0.004 + spot.x) * 0.3;
+        gem.rotation.y += 0.02;
       });
 
       pocongMeshes3D.forEach(({ data, mesh }) => {
         mesh.visible = state.isNight;
         if (state.isNight) {
-          const hop = Math.abs(Math.sin(data.hopPhase)) * 1.4;
+          const hop = Math.abs(Math.sin(data.hopPhase)) * 1.2;
           mesh.position.set(to3X(data.x), 1.3 + hop, to3Z(data.y));
         }
       });
@@ -2283,13 +2750,14 @@
       predatorMeshes3D.forEach(({ data, mesh }) => {
         mesh.visible = state.isNight;
         if (state.isNight) {
-          mesh.position.set(to3X(data.x), 1.1 + Math.abs(Math.sin(data.stepPhase)) * 0.25, to3Z(data.y));
+          mesh.position.set(to3X(data.x), Math.abs(Math.sin(data.stepPhase)) * 0.2, to3Z(data.y));
+          mesh.rotation.y = data.yaw || 0;
         }
       });
 
       botMeshes3D.forEach(({ data, mesh }, idx) => {
         mesh.position.set(to3X(data.x), 0, to3Z(data.y));
-        animateCharMesh(mesh, now * 0.009 + idx, true);
+        animateCharMesh(mesh, now * 0.0065 + idx, true);
       });
 
       Object.keys(remotePeers).forEach(name => {
@@ -2304,19 +2772,23 @@
         }
         const rm = remoteMeshes3D[name];
         rm.visible = true;
-        rm.position.set(to3X(rp.x), 0, to3Z(rp.y));
-        rm.rotation.y = rp.yaw || 0;
-        animateCharMesh(rm, rp.walkPhase || now * 0.009, !!rp.moving);
+        rm.position.x += (to3X(rp.x) - rm.position.x) * 0.2;
+        rm.position.z += (to3Z(rp.y) - rm.position.z) * 0.2;
+        rm.rotation.y = lerpAngle(rm.rotation.y, rp.yaw || 0, 0.2);
+        animateCharMesh(rm, rp.walkPhase || now * 0.0065, !!rp.moving);
       });
 
       const horizDist = Math.cos(camPitch) * camDist;
       const vertDist = Math.sin(camPitch) * camDist;
-      const camX = px3 + Math.sin(camYaw) * horizDist;
-      const camZ = pz3 + Math.cos(camYaw) * horizDist;
-      const camY = Math.max(2.2, vertDist);
+      const desiredCamX = px3 + Math.sin(camYaw) * horizDist;
+      const desiredCamZ = pz3 + Math.cos(camYaw) * horizDist;
+      const desiredCamY = Math.max(2.2, vertDist);
 
-      camera3D.position.set(camX, camY, camZ);
-      camera3D.lookAt(px3, 1.8, pz3);
+      smoothCamPos.lerp(new THREE.Vector3(desiredCamX, desiredCamY, desiredCamZ), 0.14);
+      smoothLookAt.lerp(new THREE.Vector3(px3, 1.8, pz3), 0.18);
+
+      camera3D.position.copy(smoothCamPos);
+      camera3D.lookAt(smoothLookAt);
 
       renderer.render(scene, camera3D);
       drawMinimap();
