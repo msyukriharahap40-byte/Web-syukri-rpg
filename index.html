@@ -184,7 +184,7 @@
       <h1>🌳 PETA DUNIA LINGKUNGAN KOTA & ALAM (W-01 – W-09)</h1>
       <div class="sub">RPG Edukasi Kelas 6 • MIS Cendikia Bunayya (M. Syukri Harahap, S.Pd.)</div>
 
-      <div class="tabs">
+      <div class="tabs" id="roleTabs">
         <div class="tab active" id="tabStudent" onclick="switchRole('student')">🎒 Masuk Murid</div>
         <div class="tab" id="tabTeacher" onclick="switchRole('teacher')">👨‍🏫 Kontrol Guru</div>
       </div>
@@ -258,7 +258,7 @@
           </div>
         </div>
         <div style="background:#1e293b; border-radius:10px; padding:10px; margin-top:10px; font-size:0.76rem; color:#cbd5e1;">
-          🔗 <b>Link Akses Murid:</b><br/>
+          🔗 <b>Link Akses Murid (Otomatis Menyembunyikan Kontrol Guru):</b><br/>
           <span id="shareLink" style="color:var(--info); word-break:break-all;"></span>
           <button class="btn btn-blue btn-sm" style="margin-top:6px;" onclick="copyStudentLink()">Salin Link Murid</button>
         </div>
@@ -524,7 +524,7 @@
       for (const reg of WORLD_REGIONS) {
         if (reg.check(x, y)) return reg;
       }
-      return WORLD_REGIONS[5]; // Default W-06 Pusat Kota
+      return WORLD_REGIONS[5];
     }
 
     const QUIZ_BANK = {
@@ -598,6 +598,8 @@
     const ctx = canvas.getContext("2d");
     const minimapCanvas = document.getElementById("minimapCanvas");
     const mctx = minimapCanvas.getContext("2d");
+
+    let studentLocked = false;
 
     let state = {
       role: "student", gender: "male", name: "Raka 6C", room: "6C-JUARA", subject: "Bahasa_Indo",
@@ -1135,20 +1137,46 @@
       mctx.stroke();
     }
 
+    function buildStudentShareUrl(roomCode) {
+      const cleanRoom = encodeURIComponent((roomCode || "6C-JUARA").trim() || "6C-JUARA");
+      return `${window.location.origin}${window.location.pathname}?room=${cleanRoom}&role=student`;
+    }
+
     function initLobby() {
       const urlParams = new URLSearchParams(window.location.search);
-      if (urlParams.get("room")) document.getElementById("stuRoom").value = urlParams.get("room");
-      const baseUrl = window.location.origin + window.location.pathname + "?room=" + document.getElementById("teaRoom").value;
-      document.getElementById("shareLink").textContent = baseUrl;
+      const roomParam = urlParams.get("room");
+      const roleParam = (urlParams.get("role") || "").toLowerCase();
+
+      if (roomParam) {
+        document.getElementById("stuRoom").value = roomParam;
+        document.getElementById("teaRoom").value = roomParam;
+      }
+
+      if (roleParam === "student") {
+        studentLocked = true;
+        document.getElementById("tabTeacher").style.display = "none";
+        document.getElementById("teacherForm").classList.add("hidden");
+        switchRole("student");
+      }
+
+      const teaRoomVal = document.getElementById("teaRoom").value;
+      document.getElementById("shareLink").textContent = buildStudentShareUrl(teaRoomVal);
       updateLobbyPreview();
     }
 
     function switchRole(r) {
+      if (studentLocked && r === "teacher") {
+        showToast("🎒 Link ini khusus untuk akses Murid.");
+        r = "student";
+      }
       state.role = r;
       document.getElementById("tabStudent").classList.toggle("active", r === "student");
       document.getElementById("tabTeacher").classList.toggle("active", r === "teacher");
       document.getElementById("studentForm").classList.toggle("hidden", r !== "student");
       document.getElementById("teacherForm").classList.toggle("hidden", r !== "teacher");
+      if (r === "teacher") {
+        document.getElementById("shareLink").textContent = buildStudentShareUrl(document.getElementById("teaRoom").value);
+      }
     }
 
     function proceedStudentLobby() {
@@ -1167,13 +1195,17 @@
     }
 
     function copyStudentLink() {
-      const link = window.location.origin + window.location.pathname + "?room=" + document.getElementById("teaRoom").value;
+      const link = buildStudentShareUrl(document.getElementById("teaRoom").value);
       document.getElementById("shareLink").textContent = link;
       navigator.clipboard?.writeText(link);
-      showToast("Link murid disalin! Bagikan ke siswa.");
+      showToast("Link murid disalin! Tab Kontrol Guru otomatis tersembunyi di link ini.");
     }
 
     function startAsTeacher() {
+      if (studentLocked) {
+        showToast("Akses Kontrol Guru tidak tersedia pada link murid.");
+        return;
+      }
       state.role = "teacher";
       state.gender = "male";
       state.name = document.getElementById("teaName").value.trim() || "M. Syukri Harahap, S.Pd.";
