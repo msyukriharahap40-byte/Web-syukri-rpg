@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -7,7 +8,7 @@
   <style>
     :root {
       --bg: #0f172a;
-      --panel: rgba(15, 23, 42, 0.95);
+      --panel: rgba(15, 23, 42, 0.96);
       --card: #1e293b;
       --accent: #f59e0b;
       --accent2: #10b981;
@@ -28,19 +29,20 @@
     .hidden { display: none !important; }
     .box {
       background: var(--panel); border: 2px solid #334155; border-radius: 18px;
-      padding: 20px; width: 100%; max-width: 620px; box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+      padding: 20px; width: 100%; max-width: 680px; box-shadow: 0 20px 50px rgba(0,0,0,0.7);
       max-height: 92vh; overflow-y: auto;
     }
-    h1 { font-size: 1.38rem; color: var(--accent); text-align: center; margin-bottom: 4px; }
+    h1 { font-size: 1.35rem; color: var(--accent); text-align: center; margin-bottom: 4px; }
     .sub { text-align: center; color: var(--muted); font-size: 0.8rem; margin-bottom: 12px; }
     label { display: block; font-size: 0.78rem; color: #cbd5e1; margin: 8px 0 4px; font-weight: 600; }
-    input, select {
+    input, select, textarea {
       width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid #475569;
-      background: #0f172a; color: #fff; font-size: 0.9rem; outline: none;
+      background: #0f172a; color: #fff; font-size: 0.88rem; outline: none;
     }
-    input:focus, select:focus { border-color: var(--accent); }
-    .row { display: flex; gap: 10px; }
-    .row > div { flex: 1; }
+    textarea { min-height: 64px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row > div { flex: 1; min-width: 180px; }
     .btn {
       width: 100%; padding: 10px; border: none; border-radius: 12px;
       font-weight: 700; font-size: 0.88rem; cursor: pointer; margin-top: 8px; transition: 0.15s;
@@ -58,7 +60,35 @@
     }
     .tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
 
+    .teacher-subbox {
+      background: #1e293b; border: 1px solid #334155; border-radius: 12px;
+      padding: 11px; margin-top: 10px;
+    }
+    .teacher-subbox h3 {
+      font-size: 0.86rem; color: var(--accent); margin-bottom: 6px;
+    }
+    .q-bank-item {
+      background: #0f172a; border: 1px solid #334155; border-radius: 10px;
+      padding: 8px 10px; margin-top: 7px; font-size: 0.78rem;
+    }
+    .q-bank-actions {
+      display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap;
+    }
+    .lobby-list-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #0f172a; border: 1px solid #334155; border-radius: 8px;
+      padding: 6px 10px; margin-top: 5px; font-size: 0.78rem; gap: 8px;
+    }
+
+    .sync-banner {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      background: #0f172a; border: 1px solid #334155; border-radius: 10px;
+      padding: 7px 10px; margin-bottom: 10px; font-size: 0.74rem;
+    }
+    .sync-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+
     .wardrobe-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-top: 10px; }
+    @media (max-width: 520px) { .wardrobe-grid { grid-template-columns: 1fr; } }
     .wardrobe-card {
       background: #1e293b; border: 2px solid #334155; border-radius: 12px;
       padding: 10px; display: flex; flex-direction: column; gap: 6px;
@@ -80,7 +110,7 @@
 
     #quest-box {
       pointer-events: auto; position: fixed; top: 120px; right: 10px;
-      width: 175px; background: rgba(15, 23, 42, 0.92); border: 1px solid #475569;
+      width: 185px; background: rgba(15, 23, 42, 0.92); border: 1px solid #475569;
       border-radius: 12px; padding: 8px 9px; font-size: 0.69rem; line-height: 1.35; z-index: 24;
     }
     #quest-box b { color: var(--accent); display: block; margin-bottom: 3px; }
@@ -168,14 +198,10 @@
       padding: 8px 15px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
       z-index: 70; pointer-events: none; transition: opacity 0.25s; text-align: center; max-width: 90%;
     }
-    .region-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
-    .region-chip {
-      background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 6px 8px; font-size: 0.72rem;
-    }
-    .region-chip b { color: #fde047; display: block; }
   </style>
 </head>
 <body>
+  <!-- Main 2D Game Canvas -->
   <canvas id="gameCanvas"></canvas>
 
   <!-- 1. SCREEN LOGIN & LOBI -->
@@ -184,55 +210,84 @@
       <h1>🌳 PETA DUNIA LINGKUNGAN KOTA & ALAM (W-01 – W-09)</h1>
       <div class="sub">RPG Edukasi Kelas 6 • MIS Cendikia Bunayya (M. Syukri Harahap, S.Pd.)</div>
 
+      <!-- Cross-device sync status & optional Firebase config -->
+      <div class="sync-banner">
+        <div>
+          <span class="sync-dot" id="syncStatusDot" style="background:#f59e0b;"></span>
+          <b id="syncStatusLabel">Mode Lokal + BroadcastChannel</b>
+          <span id="syncDetailLabel" style="color:#94a3b8;">(Sinkron 1 perangkat; atur Cloud Sync untuk beda HP/PC)</span>
+        </div>
+        <button type="button" class="btn btn-blue btn-sm" onclick="toggleCloudConfigBox()">☁️ Atur Lintas HP/PC</button>
+      </div>
+
+      <div id="cloudConfigPanel" class="teacher-subbox hidden" style="margin-bottom:10px;">
+        <h3>☁️ Pengaturan Sinkronisasi Lintas Perangkat (Firebase Firestore)</h3>
+        <div style="font-size:0.74rem; color:#cbd5e1; margin-bottom:6px; line-height:1.35;">
+          Tempel objek konfigurasi Firebase (JSON atau JS object) agar guru di laptop/HP dan murid di HP berbeda saling melihat status room, daftar murid login, soal, dan papan nilai secara langsung. Jika dikosongkan, game tetap berjalan normal secara lokal.
+        </div>
+        <textarea id="firebaseConfigInput" placeholder='Contoh: {"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+        <div class="q-bank-actions">
+          <button type="button" class="btn btn-green btn-sm" onclick="applyFirebaseConfigFromUI()">💾 Simpan & Hubungkan Cloud</button>
+          <button type="button" class="btn btn-red btn-sm" onclick="clearFirebaseConfigFromUI()">🧹 Hapus Config Cloud</button>
+        </div>
+      </div>
+
       <div class="tabs" id="roleTabs">
         <div class="tab active" id="tabStudent" onclick="switchRole('student')">🎒 Masuk Murid</div>
         <div class="tab" id="tabTeacher" onclick="switchRole('teacher')">👨‍🏫 Kontrol Guru</div>
       </div>
 
+      <!-- FORM MURID SEDERHANA (KHUSUS LINK MURID) -->
       <div id="studentForm">
         <div class="row">
           <div>
-            <label>Nama Murid</label>
+            <label>1. Pengisian Nama Murid</label>
             <input id="stuName" placeholder="Contoh: Raka Kelas 6C" value="Raka 6C" />
           </div>
           <div>
-            <label>Kode Room Guru</label>
-            <input id="stuRoom" placeholder="6C-JUARA" value="6C-JUARA" />
+            <label>2. Kode Login Room</label>
+            <input id="stuRoom" placeholder="Contoh: 6C-JUARA" value="6C-JUARA" oninput="onStudentRoomInput()" />
           </div>
         </div>
 
         <div class="row">
           <div>
-            <label>Jenis Kelamin</label>
-            <select id="stuGender">
-              <option value="male">👦 Laki-laki (Seragam SD)</option>
-              <option value="female">🧕 Perempuan (Busana Muslimah)</option>
+            <label>3. Kostum Standar</label>
+            <select id="stuGender" onchange="updateStudentPreview()">
+              <option value="male">👦 Murid Laki-laki Muslim</option>
+              <option value="female">🧕 Murid Perempuan Muslimah</option>
             </select>
           </div>
           <div>
-            <label>Pilih Mata Pelajaran Utama</label>
-            <select id="stuSubject" onchange="updateLobbyPreview()">
-              <option value="Bahasa_Indo">Bahasa Indonesia</option>
-              <option value="IPAS">IPAS</option>
-              <option value="PKN">PKN</option>
-              <option value="SKI">SKI</option>
-              <option value="Akidah">Akidah</option>
-              <option value="Fiqih">Fiqih</option>
-              <option value="Qurdis">Qurdis (Qur'an Hadits)</option>
-              <option value="SBK">SBK</option>
-              <option value="Tahfidz">Tahfidz Juz 30</option>
+            <label>4. Warna Karakter</label>
+            <select id="stuColor" onchange="updateStudentPreview()">
+              <option value="#ef4444">Merah Juara</option>
+              <option value="#0ea5e9">Biru Langit</option>
+              <option value="#10b981">Hijau Zamrud</option>
+              <option value="#f59e0b">Kuning Emas</option>
+              <option value="#a855f7">Ungu Kreatif</option>
+              <option value="#ec4899">Pink Ceria</option>
             </select>
           </div>
         </div>
 
-        <div id="lobbyPreview" style="background:#1e293b; border:1px solid #334155; border-radius:10px; padding:9px; margin-top:8px; font-size:0.78rem; color:#cbd5e1; line-height:1.45;">
-          📘 Mapel Terpilih: <b id="previewSubjLabel" style="color:var(--accent);">Bahasa Indonesia</b> • Target Tuntas: <b>3 Soal Benar</b>, <b>4 Sampah</b>, <b>1 Bantu Nenek</b>.<br/>
-          🗺️ Jelajahi 9 Kode Wilayah (<b>W-01</b> Pegunungan & Goa hingga <b>W-09</b> Pesisir & Perairan Selatan).
+        <label>5. Emot Wajah Karakter</label>
+        <select id="stuEmot" onchange="updateStudentPreview()">
+          <option value="smile">😊 Senyum Ceria</option>
+          <option value="happy">😄 Tertawa Semangat</option>
+          <option value="cool">😎 Keren & Percaya Diri</option>
+          <option value="surprised">😮 Penasaran / Terkejut</option>
+        </select>
+
+        <div id="studentTaskNotice" style="background:#1e293b; border:1px solid #334155; border-radius:10px; padding:10px; margin-top:10px; font-size:0.79rem; color:#e2e8f0; line-height:1.45;">
+          📌 <b>Keterangan Tugas Mapel (<span id="stuAssignedSubjLabel" style="color:var(--accent);">Bahasa Indonesia</span>):</b><br/>
+          <span id="stuTaskDesc">Temukan simbol pertanyaan (❓) di peta wilayah, klik soal mapel yang ditentukan guru, pungut sampah ♻️, dan bantu nenek menyeberang 👵.</span>
         </div>
 
-        <button class="btn btn-primary" style="margin-top:12px;" onclick="proceedStudentLobby()">🎒 MASUK KE RUANG TUNGGU</button>
+        <button type="button" class="btn btn-primary" style="margin-top:12px;" onclick="proceedStudentLobby()">⏳ MASUK KE RUANG TUNGGU</button>
       </div>
 
+      <!-- FORM GURU SEBELUM MULAI -->
       <div id="teacherForm" class="hidden">
         <div class="row">
           <div>
@@ -241,9 +296,10 @@
           </div>
           <div>
             <label>Kode Room</label>
-            <input id="teaRoom" value="6C-JUARA" />
+            <input id="teaRoom" value="6C-JUARA" oninput="refreshTeacherRoomSync()" />
           </div>
         </div>
+
         <div class="row">
           <div>
             <label>Durasi Match (Menit)</label>
@@ -257,12 +313,85 @@
             </select>
           </div>
         </div>
-        <div style="background:#1e293b; border-radius:10px; padding:10px; margin-top:10px; font-size:0.76rem; color:#cbd5e1;">
-          🔗 <b>Link Akses Murid (Otomatis Menyembunyikan Kontrol Guru):</b><br/>
-          <span id="shareLink" style="color:var(--info); word-break:break-all;"></span>
-          <button class="btn btn-blue btn-sm" style="margin-top:6px;" onclick="copyStudentLink()">Salin Link Murid</button>
+
+        <div class="teacher-subbox">
+          <h3>🎯 Pilihan Mapel yang Harus Dicari & Dikerjakan Anak</h3>
+          <label style="margin-top:2px;">Mapel Utama Sesi Ini</label>
+          <select id="teaTargetSubject" onchange="onTeacherSubjectChange()">
+            <option value="Bahasa_Indo">Bahasa Indonesia</option>
+            <option value="IPAS">IPAS</option>
+            <option value="PKN">PKN</option>
+            <option value="SKI">SKI</option>
+            <option value="Akidah">Akidah</option>
+            <option value="Fiqih">Fiqih</option>
+            <option value="Qurdis">Qurdis (Qur'an Hadits)</option>
+            <option value="SBK">SBK</option>
+            <option value="Tahfidz">Tahfidz Juz 30</option>
+          </select>
+          <div id="teacherSubjTaskDesc" style="margin-top:7px; padding:8px; background:#0f172a; border-left:3px solid var(--accent); border-radius:6px; font-size:0.77rem; color:#fde68a; line-height:1.4;"></div>
         </div>
-        <button class="btn btn-green" onclick="startAsTeacher()">🚀 MULAI PERTANDINGAN (GURU)</button>
+
+        <div class="teacher-subbox">
+          <h3>✏️ Tambah & Edit Soal Mapel (<span id="teaBankSubjLabel">Bahasa Indonesia</span>)</h3>
+          <label style="margin-top:2px;">Pertanyaan Soal</label>
+          <textarea id="qInputText" placeholder="Tulis pertanyaan soal di sini..."></textarea>
+          <div class="row">
+            <div>
+              <label>Pilihan A</label>
+              <input id="qOpt0" placeholder="Opsi A" />
+            </div>
+            <div>
+              <label>Pilihan B</label>
+              <input id="qOpt1" placeholder="Opsi B" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Pilihan C</label>
+              <input id="qOpt2" placeholder="Opsi C" />
+            </div>
+            <div>
+              <label>Pilihan D</label>
+              <input id="qOpt3" placeholder="Opsi D" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Kunci Jawaban Benar</label>
+              <select id="qCorrectIdx">
+                <option value="0">Pilihan A</option>
+                <option value="1">Pilihan B</option>
+                <option value="2">Pilihan C</option>
+                <option value="3">Pilihan D</option>
+              </select>
+            </div>
+            <div>
+              <label>Catatan Penjelasan</label>
+              <input id="qExpInput" placeholder="Penjelasan singkat jawaban..." />
+            </div>
+          </div>
+          <div class="q-bank-actions">
+            <button type="button" class="btn btn-blue btn-sm" id="saveQuestionBtn" onclick="saveQuestionItem()">➕ Tambah Soal</button>
+            <button type="button" class="btn btn-red btn-sm hidden" id="cancelEditQBtn" onclick="cancelEditQuestion()">Batal Edit</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="resetQuestionsToDefault()">↺ Reset Default Mapel</button>
+          </div>
+          <div id="teacherQuestionList"></div>
+        </div>
+
+        <div class="teacher-subbox">
+          <h3>👥 Anak-Anak yang Sedang Login / Berhasil Masuk (<span id="teaLoggedCount">0</span>)</h3>
+          <div id="teacherLoggedStudents" style="font-size:0.78rem; color:#cbd5e1;">
+            Belum ada murid yang masuk ke room ini. Bagikan link murid agar anak-anak masuk ke ruang tunggu.
+          </div>
+        </div>
+
+        <div style="background:#1e293b; border-radius:10px; padding:10px; margin-top:10px; font-size:0.76rem; color:#cbd5e1;">
+          🔗 <b>Link Khusus Murid (Nama, Kostum Standar, Warna & Emot, Kode Room):</b><br/>
+          <span id="shareLink" style="color:var(--info); word-break:break-all;"></span>
+          <button type="button" class="btn btn-blue btn-sm" style="margin-top:6px;" onclick="copyStudentLink()">Salin Link Murid</button>
+        </div>
+
+        <button type="button" class="btn btn-green" style="margin-top:12px;" onclick="startAsTeacher()">🚀 MULAI PERTANDINGAN (GURU)</button>
       </div>
     </div>
   </div>
@@ -271,17 +400,18 @@
   <div id="waitScreen" class="screen hidden">
     <div class="box" style="text-align:center;">
       <h1>⏳ Ruang Tunggu Kelas 6C</h1>
-      <p class="sub" id="waitInfo">Room: 6C-JUARA • Menunggu Pak M. Syukri Harahap, S.Pd. atau masuk langsung ke kota...</p>
-      <div id="waitRoomStats" style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:8px; margin-bottom:10px; font-size:0.78rem; color:#fde047;">
-        📡 Status Room: Siap • Peserta Terhubung: <span id="waitPeerCount">1</span> perangkat
+      <p class="sub" id="waitInfo">Room: 6C-JUARA • Menunggu Pak M. Syukri Harahap, S.Pd. menekan tombol Mulai...</p>
+      <div id="waitRoomStats" style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:9px; margin-bottom:10px; font-size:0.79rem; color:#fde047;">
+        📡 Status Room: Menunggu Guru • Peserta Terhubung: <span id="waitPeerCount">1</span> perangkat
       </div>
-      <div style="background:#1e293b; padding:12px; border-radius:12px; margin:10px 0; font-size:0.8rem; text-align:left; line-height:1.45;">
-        ✅ <b>Panduan Bermain & 9 Kode Wilayah Peta Dunia:</b><br/>
-        • 🗺️ <b>Kode Wilayah Aktif:</b> W-01 Pegunungan & Goa, W-02 Danau & Pertanian, W-03 Hutan & Situs Kuno, W-04 Permukiman Barat & Sekolah, W-05 Kawasan Medis & Ibadah, W-06 Pusat Kota & Pasar, W-07 Permukiman Timur, W-08 Pelabuhan & Mercusuar, W-09 Pesisir & Perairan Selatan.<br/>
-        • ❓ <b>Klik Soal Saat Mendekat:</b> Datangi simbol <b>❓</b> di tiap wilayah lalu klik simbolnya untuk menjawab soal.<br/>
-        • ♻️ <b>Sampah & 👵 Nenek:</b> Pungut sampah & seberangkan Nenek ke lingkaran hijau tujuan.
+      <div id="waitTaskCard" style="background:#1e293b; padding:12px; border-radius:12px; margin:10px 0; font-size:0.8rem; text-align:left; line-height:1.45;">
+        📘 <b>Mapel Aktif: <span id="waitSubjName" style="color:var(--accent);">Bahasa Indonesia</span></b><br/>
+        <div id="waitSubjDesc" style="margin-top:4px; color:#e2e8f0;"></div>
+        <hr style="border:0; border-top:1px solid #334155; margin:8px 0;" />
+        • 👗 Di dalam game, kumpulkan poin & koin untuk membuka skin keren (<b>Anime, Pahlawan, Avenger</b>, dll.) di <b>Ruang Kostum</b>.<br/>
+        • ❓ Datangi simbol <b>❓</b> di wilayah peta lalu klik simbolnya untuk menjawab soal.
       </div>
-      <button class="btn btn-primary" onclick="enterArena()">⚡ MASUK KE DUNIA SEKARANG</button>
+      <button type="button" class="btn btn-primary" onclick="enterArena()">⚡ MASUK KE DUNIA SEKARANG</button>
     </div>
   </div>
 
@@ -297,11 +427,13 @@
 
     <div id="quest-box">
       <b>🎯 TARGET & DATA NILAI</b>
+      <div class="q-row"><span>Mapel:</span><span id="hudTargetSubj" style="color:#38bdf8;">B. Indo</span></div>
       <div class="q-row"><span>Streak Benar:</span><span id="hudStreak" style="color:#fde047;">0x</span></div>
       <div class="q-row"><span>Soal Benar:</span><span id="qProg">0/3</span></div>
       <div class="q-row"><span>Sampah Pungut:</span><span id="tProg">0/4</span></div>
       <div class="q-row"><span>Bantu Nenek:</span><span id="gProg">0/1</span></div>
       <div id="targetBadge" class="target-status">Target: Belum Tuntas</div>
+      <div id="hudTaskHint" style="margin-top:5px; padding:4px 6px; border-radius:6px; background:rgba(30,41,59,0.9); color:#cbd5e1; font-size:0.65rem; line-height:1.3;"></div>
       <button class="btn btn-blue btn-sm" style="width:100%; margin-top:6px;" onclick="openRegionModal()">🗺️ Kode Wilayah (W-01–09)</button>
     </div>
 
@@ -346,13 +478,13 @@
     </div>
   </div>
 
-  <!-- 5. MODAL TOKO BAJU / RUMAH KOSTUM -->
+  <!-- 5. MODAL TOKO BAJU / RUANG KOSTUM -->
   <div id="costumeModal" class="modal hidden">
     <div class="box">
-      <h1>👗 TOKO BAJU & KOSTUM — BELI & GANTI</h1>
-      <div class="sub">Beli & ganti kostum berjenjang di Toko Baju • Koin Anda: <b id="modalCoinCount" style="color:#fde047;">20</b> 🪙</div>
+      <h1>👗 RUANG KOSTUM — ANIME, PAHLAWAN & AVENGER</h1>
+      <div class="sub">Tukar Poin & Koin di Ruang Kostum • Poin Anda: <b id="modalScoreCount" style="color:var(--accent2);">10</b> ⭐ | Koin: <b id="modalCoinCount" style="color:#fde047;">20</b> 🪙</div>
       <div class="wardrobe-grid" id="wardrobeGrid"></div>
-      <button class="btn btn-primary" style="margin-top:14px;" onclick="closeCostumeModal()">Selesai di Toko Baju</button>
+      <button class="btn btn-primary" style="margin-top:14px;" onclick="closeCostumeModal()">Selesai di Ruang Kostum</button>
     </div>
   </div>
 
@@ -401,7 +533,7 @@
   <div id="regionModal" class="modal hidden">
     <div class="box" style="max-width:640px;">
       <h1>🗺️ DIREKTORI KODE WILAYAH (W-01 – W-09)</h1>
-      <div class="sub">Peta Dunia Lingkungan Kota & Alam • Klik wilayah untuk melihat informasi atau navigasi cepat (Guru)</div>
+      <div class="sub">Peta Dunia Lingkungan Kota & Alam • Klik wilayah untuk navigasi cepat (Guru)</div>
       <div id="regionDirectoryList" style="display:grid; grid-template-columns:1fr; gap:8px; margin-top:10px;"></div>
       <button class="btn btn-primary" style="margin-top:12px;" onclick="closeRegionModal()">Tutup Direktori</button>
     </div>
@@ -435,89 +567,76 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script>
-    const WORLD_REGIONS = [
-      {
-        code: "W-01",
-        name: "Pegunungan & Goa",
-        sector: "Barat Laut",
-        x: 680, y: 520,
-        color: "#a8a29e",
-        desc: "Dataran tinggi pegunungan berbatu, jembatan kayu gantung, dan mulut goa tambang.",
-        check: (x, y) => x < 1600 && y < 1350
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const STORAGE_KEYS = {
+      FIREBASE_CFG: "kebun_juara_firebase_cfg_v1",
+      CUSTOM_QUIZ: "kebun_juara_custom_quiz_v1",
+      ROOM_STATE_PREFIX: "kebun_juara_room_state_v1_",
+      ROSTER_PREFIX: "kebun_juara_roster_v1_"
+    };
+
+    const SUBJECT_TASK_GUIDES = {
+      "Bahasa_Indo": {
+        short: "B. Indo",
+        label: "Bahasa Indonesia",
+        desc: "Cari simbol soal ❓ bertema Bahasa Indonesia di peta, baca kalimat & teks dengan teliti, pilih jawaban paling tepat, lalu kumpulkan poin untuk membuka kostum keren di Ruang Kostum."
       },
-      {
-        code: "W-02",
-        name: "Danau & Pertanian",
-        sector: "Tengah Utara",
-        x: 1150, y: 3650,
-        color: "#38bdf8",
-        desc: "Danau lingkaran dengan pulau tengah, jembatan penyeberangan danau, kincir air, serta terasering pertanian.",
-        check: (x, y) => Math.hypot(x - 1150, y - 3650) < 760 || (x >= 1600 && x < 3100 && y < 1400)
+      "IPAS": {
+        short: "IPAS",
+        label: "IPAS",
+        desc: "Jelajahi lingkungan kota & alam (termasuk perairan & pegunungan), klik simbol soal ❓ IPAS tentang sains & lingkungan, pungut sampah ♻️, dan jaga keselamatan saat malam tiba."
       },
-      {
-        code: "W-03",
-        name: "Hutan & Situs Kuno",
-        sector: "Timur Laut",
-        x: 3920, y: 540,
-        color: "#4ade80",
-        desc: "Kawasan pepohonan pinus lebat dan reruntuhan pilar kuil kuno berundak di perbukitan timur.",
-        check: (x, y) => x >= 3100 && x < 4350 && y < 1400
+      "PKN": {
+        short: "PKN",
+        label: "PKN",
+        desc: "Kerjakan soal ❓ PKN tentang Pancasila, musyawarah, dan toleransi di sekitar kawasan kota & ibadah, serta bantu Nenek menyeberang jalan 👵 sebagai wujud sikap peduli sesama."
       },
-      {
-        code: "W-04",
-        name: "Permukiman Barat & Sekolah",
-        sector: "Tengah Barat",
-        x: 900, y: 1780,
-        color: "#fb923c",
-        desc: "Kompleks perumahan warga bagian barat, kebun sayur, serta gedung sekolah dengan lapangan olahraga.",
-        check: (x, y) => x < 1720 && y >= 1350 && y < 2900
+      "SKI": {
+        short: "SKI",
+        label: "SKI",
+        desc: "Cari pos soal ❓ Sejarah Kebudayaan Islam (seperti di sekitar Masjid & Situs Kuno), jawab soal sejarah keteladanan dengan benar, dan kumpulkan poin prestasi."
       },
-      {
-        code: "W-05",
-        name: "Kawasan Medis & Ibadah",
-        sector: "Tengah Timur",
-        x: 1880, y: 1750,
-        color: "#34d399",
-        desc: "Pusat layanan kesehatan Rumah Sakit (dengan helipad & ambulans) serta Masjid 1 & Masjid 2.",
-        check: (x, y) => (x >= 1720 && x < 2320 && y >= 1350 && y < 2290) || (x >= 3150 && x < 3650 && y >= 700 && y < 1350)
+      "Akidah": {
+        short: "Akidah",
+        label: "Akidah",
+        desc: "Tugas Akidah: Kunjungi titik soal ❓ Akidah (terutama di area Masjid & lingkungan sekitar), jawab soal Asmaul Husna, sikap pemaaf, dan syukur ciptaan Allah, lalu selesaikan juga misi kebersihan & bantu nenek."
       },
-      {
-        code: "W-06",
-        name: "Pusat Kota & Pasar",
-        sector: "Pusat Kota",
-        x: 2735, y: 2050,
-        color: "#facc15",
-        desc: "Alun-alun bundaran air mancur, Toko Baju/Kostum, Tempat Jual Makanan, Area Parkir, dan Lapangan Bola.",
-        check: (x, y) => x >= 2320 && x < 3180 && y >= 1400 && y < 3050
+      "Fiqih": {
+        short: "Fiqih",
+        label: "Fiqih",
+        desc: "Temukan simbol soal ❓ Fiqih di sekitar Pasar Makanan, Danau, atau Balai, pahami aturan halal/haram, akad jual beli, dan zakat, lalu jawab soal dengan tepat."
       },
-      {
-        code: "W-07",
-        name: "Permukiman Timur",
-        sector: "Tengah Timur Jauh",
-        x: 3342, y: 1800,
-        color: "#f472b6",
-        desc: "Deretan rumah ruko kota, perumahan timur, dan rumah klasik balai warga.",
-        check: (x, y) => x >= 3180 && x < 4350 && y >= 1400 && y < 3450
+      "Qurdis": {
+        short: "Qurdis",
+        label: "Qurdis (Qur'an Hadits)",
+        desc: "Masuk ke area Masjid atau titik soal ❓ Qurdis, pelajari kandungan ayat & hadits pilihan, jawab soal dengan teliti, dan kumpulkan poin."
       },
-      {
-        code: "W-08",
-        name: "Pelabuhan & Mercusuar",
-        sector: "Tenggara Pesisir",
-        x: 4240, y: 2400,
-        color: "#fb7185",
-        desc: "Dermaga kayu pelabuhan dengan 5 kapal sandar, posko pesisir, serta menara mercusuar merah-putih.",
-        check: (x, y) => x >= 4120 && x < 4520 && y >= 600 && y < 4400
+      "SBK": {
+        short: "SBK",
+        label: "SBK",
+        desc: "Kunjungi titik soal ❓ SBK di area Toko Baju atau Permukiman Timur, jawab pertanyaan seni rupa, tari daerah, dan alat musik tradisional, lalu kunjungi Ruang Kostum."
       },
-      {
-        code: "W-09",
-        name: "Pesisir & Perairan Selatan",
-        sector: "Lautan & Pantai",
-        x: 5120, y: 2400,
-        color: "#0ea5e9",
-        desc: "Garis pantai berpasir, perairan laut terbuka, pulau tengah laut, serta jalur pelayaran kapal.",
-        check: (x, y) => x >= 4520 || y >= 3450
+      "Tahfidz": {
+        short: "Tahfidz",
+        label: "Tahfidz Juz 30",
+        desc: "Temukan titik soal ❓ Tahfidz Juz 30, ingat urutan surah, ayat, dan hafalan Juz 30, lalu jawab soal dengan tepat untuk menambah poin."
       }
+    };
+
+    const WORLD_REGIONS = [
+      { code: "W-01", name: "Pegunungan & Goa", sector: "Barat Laut", x: 680, y: 520, color: "#a8a29e", desc: "Dataran tinggi pegunungan berbatu, jembatan kayu gantung, dan mulut goa tambang.", check: (x, y) => x < 1600 && y < 1350 },
+      { code: "W-02", name: "Danau & Pertanian", sector: "Tengah Utara", x: 1150, y: 3650, color: "#38bdf8", desc: "Danau lingkaran dengan jembatan penyeberangan serta kawasan pertanian.", check: (x, y) => Math.hypot(x - 1150, y - 3650) < 760 || (x >= 1600 && x < 3100 && y < 1400) },
+      { code: "W-03", name: "Hutan & Situs Kuno", sector: "Timur Laut", x: 3920, y: 540, color: "#4ade80", desc: "Kawasan pepohonan lebat dan situs bersejarah di perbukitan timur.", check: (x, y) => x >= 3100 && x < 4350 && y < 1400 },
+      { code: "W-04", name: "Permukiman Barat & Sekolah", sector: "Tengah Barat", x: 900, y: 1780, color: "#fb923c", desc: "Kompleks perumahan warga bagian barat dan gedung sekolah/rumah.", check: (x, y) => x < 1720 && y >= 1350 && y < 2900 },
+      { code: "W-05", name: "Kawasan Medis & Ibadah", sector: "Tengah Timur", x: 1880, y: 1750, color: "#34d399", desc: "Rumah Sakit serta Masjid 1 & Masjid 2.", check: (x, y) => (x >= 1720 && x < 2320 && y >= 1350 && y < 2290) || (x >= 3150 && x < 3650 && y >= 700 && y < 1350) },
+      { code: "W-06", name: "Pusat Kota & Pasar", sector: "Pusat Kota", x: 2735, y: 2050, color: "#facc15", desc: "Ruang Kostum / Toko Baju, Pasar Makanan, Area Parkiran, dan Lapangan Bola.", check: (x, y) => x >= 2320 && x < 3180 && y >= 1400 && y < 3050 },
+      { code: "W-07", name: "Permukiman Timur", sector: "Tengah Timur Jauh", x: 3342, y: 1800, color: "#f472b6", desc: "Deretan ruko, perumahan timur, dan balai warga.", check: (x, y) => x >= 3180 && x < 4350 && y >= 1400 && y < 3450 },
+      { code: "W-08", name: "Pelabuhan & Mercusuar", sector: "Tenggara Pesisir", x: 4240, y: 2400, color: "#fb7185", desc: "Dermaga pelabuhan dengan 5 kapal sandar.", check: (x, y) => x >= 4120 && x < 4520 && y >= 600 && y < 4400 },
+      { code: "W-09", name: "Pesisir & Perairan Selatan", sector: "Lautan & Pantai", x: 5120, y: 2400, color: "#0ea5e9", desc: "Garis pantai berpasir dan perairan laut lepas.", check: (x, y) => x >= 4520 || y >= 3450 }
     ];
 
     function detectRegion(x, y) {
@@ -527,7 +646,7 @@
       return WORLD_REGIONS[5];
     }
 
-    const QUIZ_BANK = {
+    const DEFAULT_QUIZ_BANK = {
       "Bahasa_Indo": [
         { q: "[Bahasa Indonesia] Teks yang berisi langkah-langkah membuat sesuatu disebut teks...", opts: ["Narasi", "Prosedur", "Deskripsi", "Eksplanasi"], a: 1, exp: "Teks prosedur memaparkan urutan langkah sistematis agar suatu kegiatan atau karya berhasil dibuat." },
         { q: "[Bahasa Indonesia] Kalimat utama yang terletak di awal paragraf disebut paragraf...", opts: ["Deduktif", "Induktif", "Campuran", "Naratif"], a: 0, exp: "Paragraf deduktif menempatkan gagasan pokok di awal lalu diikuti kalimat penjelas." },
@@ -536,7 +655,6 @@
       "IPAS": [
         { q: "[IPAS] Rotasi bumi pada porosnya mengakibatkan terjadinya...", opts: ["Pergantian musim", "Siang dan malam", "Gerhana bulan", "Perubahan rasi bintang"], a: 1, exp: "Rotasi bumi (24 jam) membuat bagian bumi yang menghadap matahari mengalami siang dan yang membelakangi malam." },
         { q: "[IPAS] Energi alternatif yang ramah lingkungan dari tenaga angin disebut...", opts: ["PLTB (Bayu)", "PLTU", "PLTD", "PLTN"], a: 0, exp: "PLTB (Pembangkit Listrik Tenaga Bayu) memanfaatkan hembusan angin sebagai energi terbarukan." },
-        { q: "[IPAS] Gerhana matahari terjadi apabila posisi bulan berada di...", opts: ["Belakang bumi", "Antara matahari dan bumi", "Samping bumi", "Luar tata surya"], a: 1, exp: "Gerhana matahari terjadi saat bulan berada di antara matahari dan bumi sehingga menutup cahaya ke bumi." },
         { q: "[IPAS] Upaya mencegah abrasi pantai di wilayah W-09 (Pesisir & Laut) adalah menanam...", opts: ["Pohon jati", "Hutan bakau (mangrove)", "Kaktus", "Enceng gondok"], a: 1, exp: "Akar pohon bakau mencengkeram tanah pesisir dan meredam hantaman ombak laut." }
       ],
       "PKN": [
@@ -576,15 +694,42 @@
       ]
     };
 
+    function loadInitialQuizBank() {
+      const copy = {};
+      Object.keys(DEFAULT_QUIZ_BANK).forEach(k => {
+        copy[k] = DEFAULT_QUIZ_BANK[k].map(item => ({ ...item, opts: [...item.opts] }));
+      });
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.CUSTOM_QUIZ);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          Object.keys(parsed).forEach(k => {
+            if (Array.isArray(parsed[k]) && parsed[k].length > 0) {
+              copy[k] = parsed[k];
+            }
+          });
+        }
+      } catch {}
+      return copy;
+    }
+
+    const QUIZ_BANK = loadInitialQuizBank();
+
+    function persistCustomQuizBank() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.CUSTOM_QUIZ, JSON.stringify(QUIZ_BANK));
+      } catch {}
+    }
+
     const SKINS = [
-      { id: "sd_standard", name: "Seragam SD / Muslimah", price: 0, shirt: "#ffffff", bottomMale: "#dc2626", bottomFemale: "#f1f5f9", hijab: "#ffffff", hair: "#1e293b", accent: "#1d4ed8", swatch: "#ef4444" },
-      { id: "olahraga_juara", name: "Kostum Olahraga Kota", price: 15, shirt: "#0ea5e9", bottomMale: "#0f172a", bottomFemale: "#1e293b", hijab: "#e0f2fe", hair: "#0f172a", accent: "#facc15", swatch: "#0ea5e9" },
-      { id: "batik_nusantara", name: "Batik Nusantara", price: 20, shirt: "#d97706", bottomMale: "#451a03", bottomFemale: "#78350f", hijab: "#fef3c7", hair: "#292524", accent: "#b45309", swatch: "#f59e0b" },
-      { id: "hijau_madrasah", name: "Hijau Madrasah", price: 25, shirt: "#10b981", bottomMale: "#064e3b", bottomFemale: "#047857", hijab: "#d1fae5", hair: "#1e293b", accent: "#059669", swatch: "#10b981" },
-      { id: "biru_pramuka", name: "Biru Pramuka", price: 30, shirt: "#38bdf8", bottomMale: "#1e3a8a", bottomFemale: "#1d4ed8", hijab: "#e0f2fe", hair: "#0f172a", accent: "#0284c7", swatch: "#2563eb" },
-      { id: "adat_karo_melayu", name: "Busana Adat & Budaya", price: 35, shirt: "#dc2626", bottomMale: "#1e293b", bottomFemale: "#991b1b", hijab: "#fef08a", hair: "#1e293b", accent: "#facc15", swatch: "#e11d48" },
-      { id: "ungu_santri", name: "Ungu Santri Cilik", price: 40, shirt: "#a855f7", bottomMale: "#4c1d95", bottomFemale: "#6b21a8", hijab: "#f3e8ff", hair: "#1e1b4b", accent: "#7e22ce", swatch: "#a855f7" },
-      { id: "guru_wibawa", name: "Busana Guru (Baju Koko/Jas)", price: 50, shirt: "#0f172a", bottomMale: "#1e293b", bottomFemale: "#334155", hijab: "#fde68a", hair: "#0f172a", accent: "#f59e0b", swatch: "#eab308" }
+      { id: "sd_standard", name: "Kostum Standar Murid", pointCost: 0, coinCost: 0, shirt: "#ffffff", bottomMale: "#dc2626", bottomFemale: "#f1f5f9", hijab: "#ffffff", hair: "#1e293b", accent: "#1d4ed8", swatch: "#ef4444", badge: "Standar" },
+      { id: "anime_shinobi", name: "Anime Shinobi Api", pointCost: 20, coinCost: 15, shirt: "#ea580c", bottomMale: "#1e293b", bottomFemale: "#334155", hijab: "#fed7aa", hair: "#facc15", accent: "#0f172a", swatch: "#f97316", badge: "Anime" },
+      { id: "anime_mecha", name: "Anime Pilot Mecha Biru", pointCost: 35, coinCost: 25, shirt: "#0284c7", bottomMale: "#0f172a", bottomFemale: "#1e3a8a", hijab: "#e0f2fe", hair: "#38bdf8", accent: "#facc15", swatch: "#38bdf8", badge: "Anime" },
+      { id: "pahlawan_bima", name: "Pahlawan Satria Nusantara", pointCost: 45, coinCost: 30, shirt: "#b91c1c", bottomMale: "#111827", bottomFemale: "#7f1d1d", hijab: "#fef08a", hair: "#1e293b", accent: "#facc15", swatch: "#dc2626", badge: "Pahlawan" },
+      { id: "avenger_iron", name: "Avenger Armor Emas Merah", pointCost: 60, coinCost: 40, shirt: "#dc2626", bottomMale: "#991b1b", bottomFemale: "#b91c1c", hijab: "#fde047", hair: "#facc15", accent: "#eab308", swatch: "#eab308", badge: "Avenger" },
+      { id: "avenger_cap", name: "Avenger Perisai Bintang", pointCost: 60, coinCost: 40, shirt: "#1d4ed8", bottomMale: "#1e3a8a", bottomFemale: "#1e40af", hijab: "#dbeafe", hair: "#0f172a", accent: "#ef4444", swatch: "#2563eb", badge: "Avenger" },
+      { id: "avenger_hulk", name: "Avenger Titan Hijau", pointCost: 75, coinCost: 50, shirt: "#15803d", bottomMale: "#3730a3", bottomFemale: "#4338ca", hijab: "#bbf7d0", hair: "#14532d", accent: "#4ade80", swatch: "#22c55e", badge: "Avenger" },
+      { id: "pahlawan_cahaya", name: "Pahlawan Cahaya Kosmik", pointCost: 90, coinCost: 60, shirt: "#7e22ce", bottomMale: "#1e1b4b", bottomFemale: "#4c1d95", hijab: "#f3e8ff", hair: "#e879f9", accent: "#38bdf8", swatch: "#a855f7", badge: "Pahlawan" }
     ];
 
     const WORLD_W = 5800;
@@ -600,15 +745,46 @@
     const mctx = minimapCanvas.getContext("2d");
 
     let studentLocked = false;
+    let editingQuestionIndex = null;
+
+    let cloudDb = null;
+    let cloudAuth = null;
+    let cloudUser = null;
+    let cloudConnected = false;
+    let unsubRoomDoc = null;
+    let unsubRosterDoc = null;
 
     let state = {
-      role: "student", gender: "male", name: "Raka 6C", room: "6C-JUARA", subject: "Bahasa_Indo",
-      skin: "sd_standard", ownedSkins: ["sd_standard"], coins: 20,
-      isNight: false, cycleCountdown: DAY_NIGHT_CYCLE_SEC,
-      running: false, timeLeft: 720, score: 10, quizScore: 10, bonusScore: 0,
-      streak: 0, correctCount: 0, trashCount: 0, grandmaCount: 0,
-      insideBuilding: null, ridingBoat: null, escortingGrandma: false, musicOn: true, micOn: false,
-      minimapOpen: true, invulnUntil: 0
+      role: "student",
+      gender: "male",
+      customColor: "#ef4444",
+      emoticon: "smile",
+      name: "Raka 6C",
+      room: "6C-JUARA",
+      subject: "Bahasa_Indo",
+      skin: "sd_standard",
+      ownedSkins: ["sd_standard"],
+      coins: 20,
+      isNight: false,
+      cycleCountdown: DAY_NIGHT_CYCLE_SEC,
+      running: false,
+      matchStarted: false,
+      matchEnded: false,
+      timeLeft: 720,
+      score: 10,
+      quizScore: 10,
+      bonusScore: 0,
+      streak: 0,
+      correctCount: 0,
+      trashCount: 0,
+      grandmaCount: 0,
+      insideBuilding: null,
+      ridingBoat: null,
+      escortingGrandma: false,
+      musicOn: true,
+      micOn: false,
+      minimapOpen: true,
+      invulnUntil: 0
     };
 
     const player = {
@@ -654,7 +830,7 @@
     const BUILDINGS = [
       { id: "mosque1", type: "mosque", style: "mosque", name: "Masjid 1 Al-Ikhlas [W-05]", x: 820, y: 780, w: 300, h: 230, doorX: 970, doorY: 1010, entryX: 400, entryY: 365, domeColor: "#10b981", wallColor: "#f8fafc" },
       { id: "mosque2", type: "mosque", style: "mosque", name: "Masjid 2 An-Nur [W-05]", x: 3250, y: 780, w: 300, h: 230, doorX: 3400, doorY: 1010, entryX: 400, entryY: 365, domeColor: "#f59e0b", wallColor: "#fef3c7" },
-      { id: "costume_house", type: "costume", style: "boutique", name: "Toko Baju / Rumah Kostum [W-06]", x: 2620, y: 1750, w: 230, h: 175, doorX: 2735, doorY: 1925, entryX: 400, entryY: 335, color: "#fbcfe8", roof: "#db2777", chimney: false },
+      { id: "costume_house", type: "costume", style: "boutique", name: "Ruang Kostum / Toko Baju [W-06]", x: 2620, y: 1750, w: 230, h: 175, doorX: 2735, doorY: 1925, entryX: 400, entryY: 335, color: "#fbcfe8", roof: "#db2777", chimney: false },
       { id: "house1", type: "house", style: "modern_villa", name: "Permukiman Barat & Sekolah [W-04]", x: 780, y: 1590, w: 240, h: 185, doorX: 900, doorY: 1775, entryX: 400, entryY: 375, color: "#e2e8f0", roof: "#334155", chimney: false },
       { id: "house2", type: "house", style: "ruko_shop", name: "Permukiman Timur & Ruko [W-07]", x: 3220, y: 1590, w: 245, h: 185, doorX: 3342, doorY: 1775, entryX: 400, entryY: 375, color: "#fef08a", roof: "#1d4ed8", chimney: true },
       { id: "house3", type: "house", style: "traditional_limas", name: "Balai Permukiman Timur [W-07]", x: 3120, y: 3080, w: 250, h: 185, doorX: 3245, doorY: 3265, entryX: 400, entryY: 375, color: "#fed7aa", roof: "#7c2d12", chimney: true }
@@ -689,23 +865,14 @@
 
     const WATER_ISLAND_SPOTS = QUESTION_SPOTS.filter(s => (s.id === "q_ipas_sea" || s.id === "q_ipas_lake") && s.indoor === null);
 
-    let trees = [];
-    let grassTufts = [];
-    let streetLamps = [];
-    let trashes = [];
-    let boats = [];
-    let sharks = [];
-    let crocodiles = [];
-    let vehicles = [];
-    let pocongs = [];
-    let nightPredators = [];
-    let birds = [];
-    let lastLaughTime = 0;
-    let lastRoarTime = 0;
+    let trees = [], grassTufts = [], streetLamps = [], trashes = [], boats = [];
+    let sharks = [], crocodiles = [], vehicles = [], pocongs = [], nightPredators = [], birds = [];
+    let lastLaughTime = 0, lastRoarTime = 0;
 
     let grandma = { x: 1500, y: 2210, vx: 0.9, vy: 0.4, facing: 1, needsHelp: true, cooldown: 0, dropOffX: 1500, dropOffY: 2560 };
     let bots = [];
     let remotePeers = {};
+    let lobbyRoster = {};
     let channel = null;
     let activeQuestionSpot = null;
 
@@ -713,6 +880,469 @@
     let localMicStream = null;
     let peerConnections = {};
     let remoteAudioNodes = {};
+
+    function updateSyncBannerUI() {
+      const dot = document.getElementById("syncStatusDot");
+      const lbl = document.getElementById("syncStatusLabel");
+      const det = document.getElementById("syncDetailLabel");
+      if (!dot || !lbl || !det) return;
+      if (cloudConnected) {
+        dot.style.background = "#22c55e";
+        lbl.textContent = "Cloud Sync Aktif (Lintas HP & PC)";
+        det.textContent = `• Room: ${getCurrentRoomCode()}`;
+      } else {
+        dot.style.background = "#f59e0b";
+        lbl.textContent = "Mode Lokal + BroadcastChannel";
+        det.textContent = "(Sinkron 1 perangkat; klik 'Atur Lintas HP/PC' untuk beda perangkat)";
+      }
+    }
+
+    function toggleCloudConfigBox() {
+      const panel = document.getElementById("cloudConfigPanel");
+      panel.classList.toggle("hidden");
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.FIREBASE_CFG);
+        if (saved && !document.getElementById("firebaseConfigInput").value.trim()) {
+          document.getElementById("firebaseConfigInput").value = saved;
+        }
+      } catch {}
+    }
+
+    function parseFirebaseConfigInput(rawText) {
+      const trimmed = (rawText || "").trim();
+      if (!trimmed) return null;
+      try {
+        return JSON.parse(trimmed);
+      } catch {
+        const normalized = trimmed
+          .replace(/const\s+\w+\s*=\s*/g, "")
+          .replace(/;$/, "")
+          .replace(/([a-zA-Z0-9_]+)\s*:/g, '"$1":')
+          .replace(/'/g, '"');
+        return JSON.parse(normalized);
+      }
+    }
+
+    async function initCloudSync(customConfigObj = null) {
+      let cfg = customConfigObj;
+      if (!cfg) {
+        try {
+          if (typeof __firebase_config !== "undefined" && __firebase_config) {
+            cfg = JSON.parse(__firebase_config);
+          } else {
+            const saved = localStorage.getItem(STORAGE_KEYS.FIREBASE_CFG);
+            if (saved) cfg = parseFirebaseConfigInput(saved);
+          }
+        } catch {}
+      }
+
+      if (!cfg || !cfg.apiKey || !cfg.projectId) {
+        cloudConnected = false;
+        updateSyncBannerUI();
+        return;
+      }
+
+      try {
+        const appId = typeof __app_id !== "undefined" && __app_id ? __app_id : "kebun-juara-2d";
+        const app = initializeApp(cfg, "kebun_juara_cloud_" + cfg.projectId);
+        cloudAuth = getAuth(app);
+        cloudDb = getFirestore(app);
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(cloudAuth, __initial_auth_token);
+        } else {
+          await signInAnonymously(cloudAuth);
+        }
+        cloudUser = cloudAuth.currentUser;
+        cloudConnected = !!cloudUser;
+        updateSyncBannerUI();
+        subscribeCloudRoom(getCurrentRoomCode(), appId);
+        showToast("☁️ Sinkronisasi lintas HP/PC aktif!");
+      } catch {
+        cloudConnected = false;
+        updateSyncBannerUI();
+      }
+    }
+
+    async function applyFirebaseConfigFromUI() {
+      const raw = document.getElementById("firebaseConfigInput").value;
+      try {
+        const parsed = parseFirebaseConfigInput(raw);
+        if (!parsed || !parsed.apiKey || !parsed.projectId) {
+          showToast("⚠️ Konfigurasi Firebase belum lengkap (perlu apiKey & projectId).");
+          return;
+        }
+        localStorage.setItem(STORAGE_KEYS.FIREBASE_CFG, JSON.stringify(parsed));
+        await initCloudSync(parsed);
+      } catch {
+        showToast("⚠️ Format konfigurasi tidak valid. Gunakan format JSON yang benar.");
+      }
+    }
+
+    function clearFirebaseConfigFromUI() {
+      try { localStorage.removeItem(STORAGE_KEYS.FIREBASE_CFG); } catch {}
+      document.getElementById("firebaseConfigInput").value = "";
+      if (unsubRoomDoc) { try { unsubRoomDoc(); } catch {} unsubRoomDoc = null; }
+      if (unsubRosterDoc) { try { unsubRosterDoc(); } catch {} unsubRosterDoc = null; }
+      cloudConnected = false;
+      updateSyncBannerUI();
+      showToast("🧹 Konfigurasi cloud dihapus. Kembali ke mode lokal.");
+    }
+
+    function getCurrentRoomCode() {
+      if (state.running || !document.getElementById("loginScreen").classList.contains("hidden")) {
+        const tInput = document.getElementById("teaRoom");
+        const sInput = document.getElementById("stuRoom");
+        if (!studentLocked && state.role === "teacher" && tInput?.value.trim()) return tInput.value.trim();
+        if (sInput?.value.trim()) return sInput.value.trim();
+      }
+      return state.room || "6C-JUARA";
+    }
+
+    function subscribeCloudRoom(roomCode, appIdParam = null) {
+      if (!cloudConnected || !cloudDb || !cloudUser) return;
+      const appId = appIdParam || (typeof __app_id !== "undefined" && __app_id ? __app_id : "kebun-juara-2d");
+      const cleanRoom = (roomCode || "6C-JUARA").trim();
+
+      if (unsubRoomDoc) { try { unsubRoomDoc(); } catch {} unsubRoomDoc = null; }
+      if (unsubRosterDoc) { try { unsubRosterDoc(); } catch {} unsubRosterDoc = null; }
+
+      const roomRef = doc(cloudDb, "artifacts", appId, "public", "data", "kebun_juara_rooms", cleanRoom);
+      const rosterRef = doc(cloudDb, "artifacts", appId, "public", "data", "kebun_juara_rosters", cleanRoom);
+
+      unsubRoomDoc = onSnapshot(roomRef, (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        if (!data) return;
+
+        if (data.subject && state.role === "student") {
+          applyRemoteSubjectChange(data.subject);
+        }
+        if (data.customQuizJson) {
+          try {
+            const parsedQ = JSON.parse(data.customQuizJson);
+            Object.keys(parsedQ).forEach(k => {
+              if (Array.isArray(parsedQ[k]) && parsedQ[k].length > 0) {
+                QUIZ_BANK[k] = parsedQ[k];
+              }
+            });
+            persistCustomQuizBank();
+          } catch {}
+        }
+        if (typeof data.isNight === "boolean" && state.role === "student") {
+          const changedNight = state.isNight !== data.isNight;
+          state.isNight = data.isNight;
+          if (typeof data.cycleCountdown === "number") state.cycleCountdown = data.cycleCountdown;
+          if (changedNight && state.running) {
+            if (state.isNight) { playGhostLaugh(); playPredatorRoar(); }
+            showToast(state.isNight ? "🌙 Guru mengubah ke Mode Malam!" : "☀️ Guru mengubah ke Mode Siang!");
+          }
+        }
+        if (data.matchStarted && state.role === "student" && !state.running && !state.matchEnded) {
+          state.timeLeft = data.timeLeft || 720;
+          state.matchStarted = true;
+          enterArena();
+        }
+        if (data.matchEnded && state.running) {
+          state.matchEnded = true;
+          endMatch(true);
+        }
+      }, () => {});
+
+      unsubRosterDoc = onSnapshot(rosterRef, (snap) => {
+        if (!snap.exists()) return;
+        const rData = snap.data();
+        const peers = rData?.peers || {};
+        Object.keys(peers).forEach(pKey => {
+          if (pKey === clientId) return;
+          const pInfo = peers[pKey];
+          lobbyRoster[pKey] = pInfo;
+          if (pInfo.status === "Di Arena") {
+            remotePeers[pKey] = pInfo;
+          }
+        });
+        renderTeacherLoggedStudents();
+        updateWaitStats();
+      }, () => {});
+    }
+
+    async function pushCloudRoomUpdate(patchObj) {
+      saveLocalRoomSnapshot(getCurrentRoomCode(), patchObj);
+      if (!cloudConnected || !cloudDb || !cloudUser) return;
+      try {
+        const appId = typeof __app_id !== "undefined" && __app_id ? __app_id : "kebun-juara-2d";
+        const cleanRoom = (getCurrentRoomCode() || "6C-JUARA").trim();
+        const roomRef = doc(cloudDb, "artifacts", appId, "public", "data", "kebun_juara_rooms", cleanRoom);
+        await setDoc(roomRef, { ...patchObj, updatedAt: Date.now() }, { merge: true });
+      } catch {}
+    }
+
+    async function pushCloudPeerSnapshot(peerPayload) {
+      saveLocalPeerSnapshot(getCurrentRoomCode(), peerPayload);
+      if (!cloudConnected || !cloudDb || !cloudUser) return;
+      try {
+        const appId = typeof __app_id !== "undefined" && __app_id ? __app_id : "kebun-juara-2d";
+        const cleanRoom = (getCurrentRoomCode() || "6C-JUARA").trim();
+        const rosterRef = doc(cloudDb, "artifacts", appId, "public", "data", "kebun_juara_rosters", cleanRoom);
+        await setDoc(rosterRef, {
+          peers: { [clientId]: { ...peerPayload, lastSeen: Date.now() } },
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch {}
+    }
+
+    function saveLocalRoomSnapshot(roomCode, patch) {
+      try {
+        const k = STORAGE_KEYS.ROOM_STATE_PREFIX + (roomCode || "6C-JUARA").trim();
+        const prev = JSON.parse(localStorage.getItem(k) || "{}");
+        localStorage.setItem(k, JSON.stringify({ ...prev, ...patch, updatedAt: Date.now() }));
+      } catch {}
+    }
+
+    function loadLocalRoomSnapshot(roomCode) {
+      try {
+        const k = STORAGE_KEYS.ROOM_STATE_PREFIX + (roomCode || "6C-JUARA").trim();
+        return JSON.parse(localStorage.getItem(k) || "null");
+      } catch {
+        return null;
+      }
+    }
+
+    function saveLocalPeerSnapshot(roomCode, peerObj) {
+      try {
+        const k = STORAGE_KEYS.ROSTER_PREFIX + (roomCode || "6C-JUARA").trim();
+        const prev = JSON.parse(localStorage.getItem(k) || "{}");
+        prev[clientId] = { ...peerObj, lastSeen: Date.now() };
+        localStorage.setItem(k, JSON.stringify(prev));
+      } catch {}
+    }
+
+    function hydrateFromLocalRoomSnapshot(roomCode) {
+      const snap = loadLocalRoomSnapshot(roomCode);
+      if (!snap) return;
+      if (snap.subject && state.role === "student") {
+        applyRemoteSubjectChange(snap.subject);
+      }
+      if (snap.customQuizJson) {
+        try {
+          const parsedQ = JSON.parse(snap.customQuizJson);
+          Object.keys(parsedQ).forEach(sub => {
+            if (Array.isArray(parsedQ[sub]) && parsedQ[sub].length > 0) {
+              QUIZ_BANK[sub] = parsedQ[sub];
+            }
+          });
+        } catch {}
+      }
+      if (typeof snap.isNight === "boolean") state.isNight = snap.isNight;
+      if (typeof snap.cycleCountdown === "number") state.cycleCountdown = snap.cycleCountdown;
+      if (typeof snap.timeLeft === "number") state.timeLeft = snap.timeLeft;
+    }
+
+    function applyRemoteSubjectChange(subjKey) {
+      if (!SUBJECT_TASK_GUIDES[subjKey]) return;
+      state.subject = subjKey;
+      const info = getSubjectInfo(subjKey);
+      const hudRole = document.getElementById("hudRole");
+      if (hudRole && state.role === "student") hudRole.textContent = info.short;
+      updateStudentPreview();
+      updateQuestUI();
+      const wName = document.getElementById("waitSubjName");
+      const wDesc = document.getElementById("waitSubjDesc");
+      if (wName) wName.textContent = info.label;
+      if (wDesc) wDesc.textContent = info.desc;
+    }
+
+    function getActiveSubjectKey() {
+      const teaSel = document.getElementById("teaTargetSubject");
+      if (!studentLocked && teaSel && teaSel.value) return teaSel.value;
+      return state.subject || "Bahasa_Indo";
+    }
+
+    function getSubjectInfo(subjKey) {
+      return SUBJECT_TASK_GUIDES[subjKey] || SUBJECT_TASK_GUIDES["Bahasa_Indo"];
+    }
+
+    function onTeacherSubjectChange() {
+      const subj = getActiveSubjectKey();
+      state.subject = subj;
+      const info = getSubjectInfo(subj);
+      document.getElementById("teacherSubjTaskDesc").innerHTML = `📌 <b>Tugas Murid (${info.label}):</b> ${info.desc}`;
+      document.getElementById("teaBankSubjLabel").textContent = info.label;
+      cancelEditQuestion();
+      renderTeacherQuestionList();
+      broadcastState({ type: "SET_SUBJECT", subject: subj });
+      pushCloudRoomUpdate({ subject: subj });
+    }
+
+    function renderTeacherQuestionList() {
+      const subj = getActiveSubjectKey();
+      const list = QUIZ_BANK[subj] || [];
+      const container = document.getElementById("teacherQuestionList");
+      container.innerHTML = "";
+      if (list.length === 0) {
+        container.innerHTML = `<div style="font-size:0.75rem;color:#94a3b8;margin-top:6px;">Belum ada soal untuk mapel ini.</div>`;
+        return;
+      }
+      list.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "q-bank-item";
+        const keyLetter = String.fromCharCode(65 + (item.a || 0));
+        div.innerHTML = `
+          <div><b>Soal #${idx + 1}:</b> ${item.q}</div>
+          <div style="color:#94a3b8; margin-top:2px;">A. ${item.opts[0]} | B. ${item.opts[1]} | C. ${item.opts[2]} | D. ${item.opts[3]} • <b style="color:#4ade80;">Kunci: ${keyLetter}</b></div>
+          <div class="q-bank-actions">
+            <button type="button" class="btn btn-blue btn-sm" onclick="startEditQuestion(${idx})">✏️ Edit Soal</button>
+            <button type="button" class="btn btn-red btn-sm" onclick="deleteQuestionItem(${idx})">🗑️ Hapus</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function saveQuestionItem() {
+      const subj = getActiveSubjectKey();
+      const qText = document.getElementById("qInputText").value.trim();
+      const opts = [
+        document.getElementById("qOpt0").value.trim(),
+        document.getElementById("qOpt1").value.trim(),
+        document.getElementById("qOpt2").value.trim(),
+        document.getElementById("qOpt3").value.trim()
+      ];
+      const correctIdx = parseInt(document.getElementById("qCorrectIdx").value, 10) || 0;
+      const expText = document.getElementById("qExpInput").value.trim() || "Jawaban tepat sesuai materi pelajaran.";
+
+      if (!qText || opts.some(o => !o)) {
+        showToast("⚠️ Lengkapi pertanyaan dan ke-4 pilihan jawaban (A, B, C, D) terlebih dahulu.");
+        return;
+      }
+      if (!QUIZ_BANK[subj]) QUIZ_BANK[subj] = [];
+      const payload = { q: qText, opts, a: correctIdx, exp: expText };
+
+      if (editingQuestionIndex !== null && QUIZ_BANK[subj][editingQuestionIndex]) {
+        QUIZ_BANK[subj][editingQuestionIndex] = payload;
+        showToast("✅ Soal berhasil diperbarui!");
+      } else {
+        QUIZ_BANK[subj].push(payload);
+        showToast("➕ Soal baru berhasil ditambahkan!");
+      }
+
+      persistCustomQuizBank();
+      cancelEditQuestion();
+      renderTeacherQuestionList();
+      broadcastState({ type: "SYNC_QUIZ_BANK", subject: subj, questions: QUIZ_BANK[subj] });
+      pushCloudRoomUpdate({ customQuizJson: JSON.stringify(QUIZ_BANK) });
+    }
+
+    function startEditQuestion(idx) {
+      const subj = getActiveSubjectKey();
+      const item = (QUIZ_BANK[subj] || [])[idx];
+      if (!item) return;
+      editingQuestionIndex = idx;
+      document.getElementById("qInputText").value = item.q;
+      document.getElementById("qOpt0").value = item.opts[0] || "";
+      document.getElementById("qOpt1").value = item.opts[1] || "";
+      document.getElementById("qOpt2").value = item.opts[2] || "";
+      document.getElementById("qOpt3").value = item.opts[3] || "";
+      document.getElementById("qCorrectIdx").value = String(item.a || 0);
+      document.getElementById("qExpInput").value = item.exp || "";
+      document.getElementById("saveQuestionBtn").textContent = "💾 Simpan Perubahan Soal";
+      document.getElementById("cancelEditQBtn").classList.remove("hidden");
+    }
+
+    function cancelEditQuestion() {
+      editingQuestionIndex = null;
+      document.getElementById("qInputText").value = "";
+      document.getElementById("qOpt0").value = "";
+      document.getElementById("qOpt1").value = "";
+      document.getElementById("qOpt2").value = "";
+      document.getElementById("qOpt3").value = "";
+      document.getElementById("qCorrectIdx").value = "0";
+      document.getElementById("qExpInput").value = "";
+      document.getElementById("saveQuestionBtn").textContent = "➕ Tambah Soal";
+      document.getElementById("cancelEditQBtn").classList.add("hidden");
+    }
+
+    function deleteQuestionItem(idx) {
+      const subj = getActiveSubjectKey();
+      if (!QUIZ_BANK[subj] || !QUIZ_BANK[subj][idx]) return;
+      if (QUIZ_BANK[subj].length <= 1) {
+        showToast("⚠️ Minimal sisakan 1 soal pada mapel ini.");
+        return;
+      }
+      QUIZ_BANK[subj].splice(idx, 1);
+      if (editingQuestionIndex === idx) cancelEditQuestion();
+      persistCustomQuizBank();
+      renderTeacherQuestionList();
+      broadcastState({ type: "SYNC_QUIZ_BANK", subject: subj, questions: QUIZ_BANK[subj] });
+      pushCloudRoomUpdate({ customQuizJson: JSON.stringify(QUIZ_BANK) });
+      showToast("🗑️ Soal dihapus dari bank soal.");
+    }
+
+    function resetQuestionsToDefault() {
+      const subj = getActiveSubjectKey();
+      if (!DEFAULT_QUIZ_BANK[subj]) return;
+      QUIZ_BANK[subj] = DEFAULT_QUIZ_BANK[subj].map(item => ({ ...item, opts: [...item.opts] }));
+      cancelEditQuestion();
+      persistCustomQuizBank();
+      renderTeacherQuestionList();
+      broadcastState({ type: "SYNC_QUIZ_BANK", subject: subj, questions: QUIZ_BANK[subj] });
+      pushCloudRoomUpdate({ customQuizJson: JSON.stringify(QUIZ_BANK) });
+      showToast("↺ Soal mapel dikembalikan ke bawaan.");
+    }
+
+    function renderTeacherLoggedStudents() {
+      const container = document.getElementById("teacherLoggedStudents");
+      const countEl = document.getElementById("teaLoggedCount");
+      if (!container || !countEl) return;
+
+      const entries = Object.values(lobbyRoster).filter(r => r.role === "student");
+      countEl.textContent = String(entries.length);
+
+      if (entries.length === 0) {
+        container.innerHTML = "Belum ada murid yang masuk ke room ini. Bagikan link murid agar anak-anak masuk ke ruang tunggu.";
+        return;
+      }
+
+      container.innerHTML = "";
+      entries.forEach(st => {
+        const emotMap = { smile: "😊", happy: "😄", cool: "😎", surprised: "😮" };
+        const genderLabel = st.gender === "female" ? "🧕 Muslimah" : "👦 Muslim";
+        const row = document.createElement("div");
+        row.className = "lobby-list-item";
+        row.innerHTML = `
+          <span><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${st.customColor || "#ef4444"};border:1px solid #fff;margin-right:5px;"></span><b>${st.name}</b> • ${genderLabel} ${emotMap[st.emoticon] || "😊"}</span>
+          <span class="badge" style="background:#10b981;color:#0f172a;">Masuk (${st.status || "Ruang Tunggu"})</span>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function updateStudentPreview() {
+      const subj = getActiveSubjectKey();
+      const info = getSubjectInfo(subj);
+      const lbl = document.getElementById("stuAssignedSubjLabel");
+      const desc = document.getElementById("stuTaskDesc");
+      if (lbl) lbl.textContent = info.label;
+      if (desc) desc.textContent = info.desc;
+    }
+
+    function onStudentRoomInput() {
+      const code = document.getElementById("stuRoom").value.trim() || "6C-JUARA";
+      state.room = code;
+      hydrateFromLocalRoomSnapshot(code);
+      connectRoom(code);
+      if (cloudConnected) subscribeCloudRoom(code);
+      updateSyncBannerUI();
+    }
+
+    function refreshTeacherRoomSync() {
+      const roomCode = document.getElementById("teaRoom").value.trim() || "6C-JUARA";
+      state.room = roomCode;
+      document.getElementById("shareLink").textContent = buildStudentShareUrl(roomCode);
+      connectRoom(roomCode);
+      if (cloudConnected) subscribeCloudRoom(roomCode);
+      updateSyncBannerUI();
+    }
 
     function openRegionModal() {
       const container = document.getElementById("regionDirectoryList");
@@ -787,26 +1417,18 @@
 
     function createPeerConnection(remoteId, isInitiator) {
       if (peerConnections[remoteId]) return peerConnections[remoteId];
-      const pc = new RTCPeerConnection({
-        iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
-      });
+      const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
 
       if (localMicStream) {
-        localMicStream.getTracks().forEach(track => {
-          pc.addTrack(track, localMicStream);
-        });
+        localMicStream.getTracks().forEach(track => pc.addTrack(track, localMicStream));
       }
 
       pc.onicecandidate = (ev) => {
-        if (ev.candidate) {
-          broadcastState({ type: "WEBRTC_ICE", from: clientId, to: remoteId, candidate: ev.candidate });
-        }
+        if (ev.candidate) broadcastState({ type: "WEBRTC_ICE", from: clientId, to: remoteId, candidate: ev.candidate });
       };
 
       pc.ontrack = (ev) => {
-        if (ev.streams && ev.streams[0]) {
-          attachRemoteAudioStream(remoteId, ev.streams[0]);
-        }
+        if (ev.streams && ev.streams[0]) attachRemoteAudioStream(remoteId, ev.streams[0]);
       };
 
       peerConnections[remoteId] = pc;
@@ -814,9 +1436,7 @@
       if (isInitiator) {
         pc.createOffer()
           .then(offer => pc.setLocalDescription(offer))
-          .then(() => {
-            broadcastState({ type: "WEBRTC_OFFER", from: clientId, to: remoteId, sdp: pc.localDescription });
-          })
+          .then(() => broadcastState({ type: "WEBRTC_OFFER", from: clientId, to: remoteId, sdp: pc.localDescription }))
           .catch(() => {});
       }
       return pc;
@@ -827,9 +1447,7 @@
       if (d.to && d.to !== clientId) return;
 
       if (d.type === "MIC_HELLO") {
-        if (state.micOn && localMicStream) {
-          createPeerConnection(d.from, true);
-        }
+        if (state.micOn && localMicStream) createPeerConnection(d.from, true);
       } else if (d.type === "MIC_OFF") {
         if (remoteAudioNodes[d.from]) {
           if (remoteAudioNodes[d.from].gainNode && audioCtx) {
@@ -863,9 +1481,7 @@
         const entry = remoteAudioNodes[remId];
         const peer = Object.values(remotePeers).find(p => (p.clientId || p.name) === remId);
         if (!peer || !peer.micOn) {
-          if (entry.gainNode && audioCtx) {
-            entry.gainNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
-          }
+          if (entry.gainNode && audioCtx) entry.gainNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
           entry.audioEl.volume = 0;
           return;
         }
@@ -915,16 +1531,11 @@
         }
       } else {
         if (localMicStream) {
-          localMicStream.getTracks().forEach(track => {
-            track.enabled = false;
-            track.stop();
-          });
+          localMicStream.getTracks().forEach(track => { track.enabled = false; track.stop(); });
           localMicStream = null;
         }
         Object.values(peerConnections).forEach(pc => {
-          pc.getSenders().forEach(sender => {
-            try { pc.removeTrack(sender); } catch {}
-          });
+          pc.getSenders().forEach(sender => { try { pc.removeTrack(sender); } catch {} });
         });
         state.micOn = false;
         document.getElementById("micLabel").textContent = "Mic: OFF";
@@ -934,32 +1545,11 @@
       }
     }
 
-    function formatSubjectLabel(subj) {
-      const map = {
-        "Bahasa_Indo": "Bahasa Indonesia",
-        "IPAS": "IPAS",
-        "PKN": "PKN",
-        "SKI": "SKI",
-        "Akidah": "Akidah",
-        "Fiqih": "Fiqih",
-        "Qurdis": "Qurdis",
-        "SBK": "SBK",
-        "Tahfidz": "Tahfidz Juz 30",
-        "Guru": "Guru"
-      };
-      return map[subj] || subj;
-    }
-
-    function updateLobbyPreview() {
-      const subj = document.getElementById("stuSubject")?.value || "Bahasa_Indo";
-      const lbl = document.getElementById("previewSubjLabel");
-      if (lbl) lbl.textContent = formatSubjectLabel(subj);
-    }
-
     function updateWaitStats() {
       const peerCountEl = document.getElementById("waitPeerCount");
       if (peerCountEl) {
-        peerCountEl.textContent = String(1 + Object.keys(remotePeers).length);
+        const uniquePeers = new Set([clientId, ...Object.keys(remotePeers), ...Object.keys(lobbyRoster)]);
+        peerCountEl.textContent = String(uniquePeers.size);
       }
     }
 
@@ -968,10 +1558,13 @@
     }
 
     function updateQuestUI() {
+      const info = getSubjectInfo(state.subject);
+      document.getElementById("hudTargetSubj").textContent = info.short;
       document.getElementById("hudStreak").textContent = `${state.streak}x`;
       document.getElementById("qProg").textContent = `${Math.min(3, state.correctCount)}/3`;
       document.getElementById("tProg").textContent = `${Math.min(4, state.trashCount)}/4`;
       document.getElementById("gProg").textContent = `${Math.min(1, state.grandmaCount)}/1`;
+      document.getElementById("hudTaskHint").textContent = `Tugas ${info.label}: ${info.desc}`;
 
       const badge = document.getElementById("targetBadge");
       if (isTargetCompleted(state)) {
@@ -998,7 +1591,7 @@
       const others = Object.values(remotePeers).map(rp => ({
         name: rp.name,
         role: rp.role,
-        subject: rp.role === "teacher" ? "Guru" : (rp.subject || "Bahasa_Indo"),
+        subject: rp.role === "teacher" ? "Guru" : (rp.subject || state.subject),
         correctCount: rp.correctCount || 0,
         trashCount: rp.trashCount || 0,
         grandmaCount: rp.grandmaCount || 0,
@@ -1033,7 +1626,7 @@
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><b>${p.name}</b></td>
-          <td>${formatSubjectLabel(p.subject)}</td>
+          <td>${getSubjectInfo(p.subject).label}</td>
           <td>${p.correctCount}/3</td>
           <td>♻️${p.trashCount}/4 • 👵${p.grandmaCount}/1</td>
           <td>${p.quizScore}</td>
@@ -1062,13 +1655,10 @@
 
     function drawMinimap() {
       if (!state.minimapOpen) return;
-      const mw = minimapCanvas.width;
-      const mh = minimapCanvas.height;
-      const sx = mw / WORLD_W;
-      const sy = mh / WORLD_H;
+      const mw = minimapCanvas.width, mh = minimapCanvas.height;
+      const sx = mw / WORLD_W, sy = mh / WORLD_H;
 
       mctx.clearRect(0, 0, mw, mh);
-
       mctx.fillStyle = "#15803d";
       mctx.fillRect(0, 0, SEA_X * sx, mh);
       mctx.fillStyle = "#0284c7";
@@ -1080,8 +1670,7 @@
         mctx.moveTo(mt.x * sx, (mt.y + mt.h) * sy);
         mctx.lineTo((mt.x + mt.w / 2) * sx, mt.y * sy);
         mctx.lineTo((mt.x + mt.w) * sx, (mt.y + mt.h) * sy);
-        mctx.closePath();
-        mctx.fill();
+        mctx.closePath(); mctx.fill();
       });
 
       mctx.fillStyle = "#0369a1";
@@ -1150,18 +1739,28 @@
       if (roomParam) {
         document.getElementById("stuRoom").value = roomParam;
         document.getElementById("teaRoom").value = roomParam;
+        state.room = roomParam;
       }
 
       if (roleParam === "student") {
         studentLocked = true;
-        document.getElementById("tabTeacher").style.display = "none";
+        document.getElementById("roleTabs").style.display = "none";
         document.getElementById("teacherForm").classList.add("hidden");
         switchRole("student");
       }
 
-      const teaRoomVal = document.getElementById("teaRoom").value;
-      document.getElementById("shareLink").textContent = buildStudentShareUrl(teaRoomVal);
-      updateLobbyPreview();
+      const activeRoom = (roomParam || document.getElementById("teaRoom").value || "6C-JUARA").trim();
+      hydrateFromLocalRoomSnapshot(activeRoom);
+      connectRoom(activeRoom);
+      initCloudSync();
+
+      if (!studentLocked) {
+        onTeacherSubjectChange();
+        renderTeacherLoggedStudents();
+      }
+      document.getElementById("shareLink").textContent = buildStudentShareUrl(activeRoom);
+      updateStudentPreview();
+      updateSyncBannerUI();
     }
 
     function switchRole(r) {
@@ -1175,22 +1774,48 @@
       document.getElementById("studentForm").classList.toggle("hidden", r !== "student");
       document.getElementById("teacherForm").classList.toggle("hidden", r !== "teacher");
       if (r === "teacher") {
-        document.getElementById("shareLink").textContent = buildStudentShareUrl(document.getElementById("teaRoom").value);
+        refreshTeacherRoomSync();
+        onTeacherSubjectChange();
+        renderTeacherLoggedStudents();
+      } else {
+        updateStudentPreview();
       }
     }
 
     function proceedStudentLobby() {
       state.role = "student";
-      state.gender = document.getElementById("stuGender").value || "male";
       state.name = document.getElementById("stuName").value.trim() || "Murid 6C";
       state.room = document.getElementById("stuRoom").value.trim() || "6C-JUARA";
-      state.subject = document.getElementById("stuSubject").value;
+      state.gender = document.getElementById("stuGender").value || "male";
+      state.customColor = document.getElementById("stuColor").value || "#ef4444";
+      state.emoticon = document.getElementById("stuEmot").value || "smile";
       state.skin = "sd_standard";
       state.ownedSkins = ["sd_standard"];
+
+      hydrateFromLocalRoomSnapshot(state.room);
+      connectRoom(state.room);
+      if (cloudConnected) subscribeCloudRoom(state.room);
+
+      const subjInfo = getSubjectInfo(state.subject);
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("waitScreen").classList.remove("hidden");
-      document.getElementById("waitInfo").textContent = `Room: ${state.room} • Mapel: ${formatSubjectLabel(state.subject)} • Menunggu Pak M. Syukri Harahap, S.Pd. atau masuk langsung...`;
-      connectRoom();
+      document.getElementById("waitInfo").textContent = `Room: ${state.room} • Murid: ${state.name} • Menunggu Pak M. Syukri Harahap, S.Pd. menekan tombol Mulai...`;
+      document.getElementById("waitSubjName").textContent = subjInfo.label;
+      document.getElementById("waitSubjDesc").textContent = subjInfo.desc;
+
+      const joinPayload = {
+        clientId,
+        name: state.name,
+        role: "student",
+        gender: state.gender,
+        customColor: state.customColor,
+        emoticon: state.emoticon,
+        subject: state.subject,
+        status: "Ruang Tunggu"
+      };
+      lobbyRoster[clientId] = joinPayload;
+      broadcastState({ type: "LOBBY_JOIN", ...joinPayload });
+      pushCloudPeerSnapshot(joinPayload);
       updateWaitStats();
     }
 
@@ -1198,7 +1823,7 @@
       const link = buildStudentShareUrl(document.getElementById("teaRoom").value);
       document.getElementById("shareLink").textContent = link;
       navigator.clipboard?.writeText(link);
-      showToast("Link murid disalin! Tab Kontrol Guru otomatis tersembunyi di link ini.");
+      showToast("Link murid disalin! Hanya berisi Nama, Kostum Standar, Warna & Emot, serta Kode Room.");
     }
 
     function startAsTeacher() {
@@ -1208,14 +1833,32 @@
       }
       state.role = "teacher";
       state.gender = "male";
+      state.customColor = "#f59e0b";
+      state.emoticon = "smile";
       state.name = document.getElementById("teaName").value.trim() || "M. Syukri Harahap, S.Pd.";
       state.room = document.getElementById("teaRoom").value.trim() || "6C-JUARA";
+      state.subject = document.getElementById("teaTargetSubject").value || "Bahasa_Indo";
       state.timeLeft = (parseInt(document.getElementById("teaDuration").value) || 12) * 60;
       state.isNight = document.getElementById("teaStartTime").value === "night";
       state.cycleCountdown = DAY_NIGHT_CYCLE_SEC;
-      connectRoom();
+      state.matchStarted = true;
+      state.matchEnded = false;
+
+      connectRoom(state.room);
+      if (cloudConnected) subscribeCloudRoom(state.room);
       enterArena();
-      broadcastState({ type: "START_MATCH", timeLeft: state.timeLeft, isNight: state.isNight, cycleCountdown: state.cycleCountdown });
+
+      const startPayload = {
+        timeLeft: state.timeLeft,
+        isNight: state.isNight,
+        cycleCountdown: state.cycleCountdown,
+        subject: state.subject,
+        matchStarted: true,
+        matchEnded: false,
+        customQuizJson: JSON.stringify(QUIZ_BANK)
+      };
+      broadcastState({ type: "START_MATCH", ...startPayload, quizBank: QUIZ_BANK });
+      pushCloudRoomUpdate(startPayload);
     }
 
     function enterArena() {
@@ -1223,35 +1866,69 @@
       document.getElementById("waitScreen").classList.add("hidden");
       document.getElementById("hud").classList.remove("hidden");
       document.getElementById("hudName").textContent = state.name;
-      document.getElementById("hudRole").textContent = state.role === "teacher" ? "GURU" : formatSubjectLabel(state.subject);
+      document.getElementById("hudRole").textContent = state.role === "teacher" ? "GURU" : getSubjectInfo(state.subject).short;
       document.getElementById("hudCoins").textContent = state.coins;
       updateQuestUI();
       if (state.role === "teacher") document.getElementById("teacherPanel").classList.remove("hidden");
       state.running = true;
       buildWorld();
       initAudioEngine();
+      const arenaPeer = {
+        clientId,
+        name: state.name,
+        role: state.role,
+        gender: state.gender,
+        customColor: state.customColor,
+        emoticon: state.emoticon,
+        subject: state.subject,
+        status: "Di Arena"
+      };
+      broadcastState({ type: "LOBBY_JOIN", ...arenaPeer });
+      pushCloudPeerSnapshot(arenaPeer);
       broadcastState({ type: "MIC_HELLO", from: clientId, name: state.name });
       requestAnimationFrame(gameLoop);
     }
 
-    function connectRoom() {
+    let activeRoomChannelName = null;
+    function connectRoom(roomName) {
+      const targetName = "kebun_juara_v3_" + (roomName || "6C-JUARA").trim();
+      if (channel && activeRoomChannelName === targetName) return;
+      if (channel) {
+        try { channel.close(); } catch {}
+      }
+      activeRoomChannelName = targetName;
+
       if ("BroadcastChannel" in window) {
-        channel = new BroadcastChannel("kebun_juara_v2_" + state.room);
+        channel = new BroadcastChannel(targetName);
         channel.onmessage = (e) => {
           const d = e.data;
           if (!d) return;
-          if (d.type === "START_MATCH" && state.role === "student") {
+          if (d.type === "LOBBY_JOIN") {
+            const key = d.clientId || d.name;
+            lobbyRoster[key] = d;
+            renderTeacherLoggedStudents();
+            updateWaitStats();
+          } else if (d.type === "SET_SUBJECT" && state.role === "student") {
+            applyRemoteSubjectChange(d.subject);
+          } else if (d.type === "SYNC_QUIZ_BANK" && d.subject && Array.isArray(d.questions)) {
+            QUIZ_BANK[d.subject] = d.questions;
+            persistCustomQuizBank();
+          } else if (d.type === "START_MATCH" && state.role === "student") {
+            if (d.quizBank) {
+              Object.keys(d.quizBank).forEach(k => { QUIZ_BANK[k] = d.quizBank[k]; });
+              persistCustomQuizBank();
+            }
+            if (d.subject) applyRemoteSubjectChange(d.subject);
             state.timeLeft = d.timeLeft;
             state.isNight = d.isNight;
             state.cycleCountdown = d.cycleCountdown ?? DAY_NIGHT_CYCLE_SEC;
+            state.matchStarted = true;
+            state.matchEnded = false;
             if (!state.running) enterArena();
           } else if (d.type === "SYNC_ENV" && state.role === "student") {
             state.isNight = d.isNight;
             state.cycleCountdown = d.cycleCountdown ?? DAY_NIGHT_CYCLE_SEC;
-            if (state.isNight) {
-              playGhostLaugh();
-              playPredatorRoar();
-            }
+            if (state.isNight) { playGhostLaugh(); playPredatorRoar(); }
             const reason = d.auto ? "⏰ Siklus 4 menit:" : "👨‍🏫 Guru mengubah waktu:";
             showToast(state.isNight ? `${reason} 🌙 Mode Malam! Pocong, Harimau, Gajah & Dinosaurus keluar!` : `${reason} ☀️ Mode Siang! Semua ancaman malam menghilang.`);
           } else if (d.type === "END_MATCH") {
@@ -1259,6 +1936,17 @@
           } else if (d.type === "POS") {
             const peerKey = d.clientId || d.name;
             remotePeers[peerKey] = d;
+            lobbyRoster[peerKey] = {
+              clientId: d.clientId,
+              name: d.name,
+              role: d.role,
+              gender: d.gender,
+              customColor: d.customColor,
+              emoticon: d.emoticon,
+              subject: d.subject,
+              status: "Di Arena"
+            };
+            renderTeacherLoggedStudents();
             updateWaitStats();
           } else if (
             d.type === "MIC_HELLO" ||
@@ -1279,7 +1967,7 @@
 
     function openCostumeModal() {
       if (state.insideBuilding !== "costume_house") {
-        showToast("👗 Kostum hanya bisa dibeli dan diganti di Toko Baju / Rumah Kostum!");
+        showToast("👗 Kostum hanya bisa dibeli dan diganti di Ruang Kostum!");
         return;
       }
       renderWardrobe();
@@ -1291,6 +1979,7 @@
     }
 
     function renderWardrobe() {
+      document.getElementById("modalScoreCount").textContent = state.score;
       document.getElementById("modalCoinCount").textContent = state.coins;
       const grid = document.getElementById("wardrobeGrid");
       grid.innerHTML = "";
@@ -1303,7 +1992,7 @@
 
         const top = document.createElement("div");
         top.className = "wardrobe-top";
-        top.innerHTML = `<div class="skin-dot" style="background:linear-gradient(135deg, ${s.swatch}, ${s.accent});"></div><div><div style="font-weight:700;font-size:0.86rem;">${s.name}</div><div style="font-size:0.74rem;color:#cbd5e1;">${owned ? "Sudah Dimiliki" : `Harga: ${s.price} 🪙`}</div></div>`;
+        top.innerHTML = `<div class="skin-dot" style="background:linear-gradient(135deg, ${s.swatch}, ${s.accent});"></div><div><div style="font-weight:700;font-size:0.85rem;">${s.name} <span class="badge" style="background:#334155;color:#fde047;">${s.badge}</span></div><div style="font-size:0.73rem;color:#cbd5e1;">${owned ? "Sudah Dimiliki" : `Tukar: ${s.pointCost} ⭐ Poin & ${s.coinCost} 🪙 Koin`}</div></div>`;
         card.appendChild(top);
 
         const btn = document.createElement("button");
@@ -1317,7 +2006,7 @@
           btn.textContent = "Pakai Kostum Ini";
           btn.onclick = () => {
             if (state.insideBuilding !== "costume_house") {
-              showToast("Kostum hanya bisa diganti di Toko Baju!");
+              showToast("Kostum hanya bisa diganti di Ruang Kostum!");
               return;
             }
             state.skin = s.id;
@@ -1325,21 +2014,28 @@
             renderWardrobe();
           };
         } else {
-          btn.textContent = `Beli (${s.price} 🪙)`;
+          btn.textContent = `Buka (${s.pointCost} ⭐ & ${s.coinCost} 🪙)`;
           btn.onclick = () => {
             if (state.insideBuilding !== "costume_house") {
-              showToast("Kostum hanya bisa dibeli di Toko Baju!");
+              showToast("Kostum hanya bisa dibeli di Ruang Kostum!");
               return;
             }
-            if (state.coins < s.price) {
-              showToast(`Koin kurang! Butuh ${s.price} 🪙 (Koin Anda: ${state.coins} 🪙).`);
+            if (state.score < s.pointCost) {
+              showToast(`Poin kurang! Butuh ${s.pointCost} ⭐ Poin (Poin Anda: ${state.score} ⭐).`);
               return;
             }
-            state.coins -= s.price;
+            if (state.coins < s.coinCost) {
+              showToast(`Koin kurang! Butuh ${s.coinCost} 🪙 Koin (Koin Anda: ${state.coins} 🪙).`);
+              return;
+            }
+            state.score -= s.pointCost;
+            state.bonusScore -= s.pointCost;
+            state.coins -= s.coinCost;
             state.ownedSkins.push(s.id);
             state.skin = s.id;
+            document.getElementById("hudScore").textContent = state.score;
             document.getElementById("hudCoins").textContent = state.coins;
-            showToast(`🎉 Berhasil membeli & memakai kostum ${s.name}!`);
+            showToast(`🎉 Berhasil membuka & memakai kostum ${s.name}!`);
             renderWardrobe();
           };
         }
@@ -1349,33 +2045,24 @@
       });
     }
 
-    function isOnRoad(x, y) {
-      return (y > 2300 && y < 2500) || (x > 2300 && x < 2500);
-    }
-    function isInLake(x, y) {
-      return Math.hypot(x - LAKE.x, y - LAKE.y) < LAKE.r;
-    }
-    function isInSea(x) {
-      return x >= SEA_X;
-    }
+    function isOnRoad(x, y) { return (y > 2300 && y < 2500) || (x > 2300 && x < 2500); }
+    function isInLake(x, y) { return Math.hypot(x - LAKE.x, y - LAKE.y) < LAKE.r; }
+    function isInSea(x) { return x >= SEA_X; }
 
     function buildWorld() {
       boats = [];
       for (let i = 0; i < 5; i++) {
         boats.push({ id: i + 1, x: SEA_X + 45, y: 800 + i * 760, homeX: SEA_X + 45, homeY: 800 + i * 760, occupied: false });
       }
-
       sharks = [];
       for (let i = 0; i < 5; i++) {
         sharks.push({ x: SEA_X + 340 + (i % 2) * 440, y: 550 + i * 860, vx: (i % 2 === 0 ? 1.8 : -1.8), vy: 1.4, jawPhase: i });
       }
-
       crocodiles = [];
       for (let i = 0; i < 3; i++) {
         const ang = (Math.PI * 2 * i) / 3;
         crocodiles.push({ x: LAKE.x + Math.cos(ang) * 320, y: LAKE.y + Math.sin(ang) * 320, angle: ang, jawPhase: i });
       }
-
       vehicles = [
         { type: "car", x: 300, y: 2355, vx: 5.5, vy: 0, color: "#ef4444" },
         { type: "moto", x: 1650, y: 2365, vx: 7.0, vy: 0, color: "#38bdf8" },
@@ -1384,26 +2071,18 @@
         { type: "car", x: 2355, y: 400, vx: 0, vy: 5.0, color: "#8b5cf6" },
         { type: "moto", x: 2435, y: 3900, vx: 0, vy: -6.5, color: "#ec4899" }
       ];
-
       streetLamps = [];
-      for (let lx = 260; lx < SEA_X - 100; lx += 380) {
-        streetLamps.push({ x: lx, y: 2304 });
-      }
-      for (let ly = 260; ly < WORLD_H - 120; ly += 420) {
-        streetLamps.push({ x: 2304, y: ly });
-      }
+      for (let lx = 260; lx < SEA_X - 100; lx += 380) streetLamps.push({ x: lx, y: 2304 });
+      for (let ly = 260; ly < WORLD_H - 120; ly += 420) streetLamps.push({ x: 2304, y: ly });
 
       birds = [];
-      for (let i = 0; i < 14; i++) {
-        birds.push({ x: 500 + i * 320, y: 450 + (i % 4) * 520, vx: 0.9 + (i % 3) * 0.25, wing: i });
-      }
+      for (let i = 0; i < 14; i++) birds.push({ x: 500 + i * 320, y: 450 + (i % 4) * 520, vx: 0.9 + (i % 3) * 0.25, wing: i });
 
       pocongs = [];
       for (let i = 0; i < 12; i++) {
         const ang = (Math.PI * 2 * i) / 12;
         pocongs.push({ x: SPAWN_POINT.x + Math.cos(ang) * 1150, y: SPAWN_POINT.y + Math.sin(ang) * 1150, hopPhase: Math.random() * Math.PI * 2, speed: 2.35 + (i % 3) * 0.3 });
       }
-
       nightPredators = [
         { kind: "tiger", label: "🐅 Harimau Malam", x: 1420, y: 1450, facing: 1, stepPhase: 0, speed: 2.55, hitDist: 34, penalty: -15 },
         { kind: "tiger", label: "🐅 Harimau Malam", x: 3520, y: 2800, facing: -1, stepPhase: 1.4, speed: 2.5, hitDist: 34, penalty: -15 },
@@ -1412,7 +2091,6 @@
         { kind: "dino", label: "🦖 Dinosaurus Malam", x: 2900, y: 1950, facing: -1, stepPhase: 1.1, speed: 2.45, hitDist: 44, penalty: -20 },
         { kind: "dino", label: "🦖 Dinosaurus Malam", x: 1850, y: 3350, facing: 1, stepPhase: 2.5, speed: 2.45, hitDist: 44, penalty: -20 }
       ];
-
       grassTufts = [];
       for (let i = 0; i < 480; i++) {
         const gx = 90 + Math.random() * (SEA_X - 180);
@@ -1420,7 +2098,6 @@
         if (isOnRoad(gx, gy) || isInLake(gx, gy)) continue;
         grassTufts.push({ x: gx, y: gy, blades: (i % 3) + 2, tint: i % 2 === 0 ? "#22c55e" : "#4ade80", swaySeed: i * 0.7 });
       }
-
       trees = [];
       for (let i = 0; i < 200; i++) {
         const tx = 140 + Math.random() * (SEA_X - 280);
@@ -1432,16 +2109,15 @@
         if (tx > 1680 && tx < 2080 && ty > 1550 && ty < 1900) continue;
         trees.push({ x: tx, y: ty, scale: 0.85 + Math.random() * 0.5, type: i % 3 === 0 ? "pine" : "oak" });
       }
-
       spawnTrashItems(32);
 
       bots = [
-        { name: "Aisyah 6C", role: "student", gender: "female", subject: "IPAS", skin: "sd_standard", x: 2050, y: 2100, facing: 1, phase: 0, correctCount: 3, trashCount: 4, grandmaCount: 1, score: 135, quizScore: 75, bonusScore: 60 },
-        { name: "Bima 6C", role: "student", gender: "male", subject: "Akidah", skin: "batik_nusantara", x: 1000, y: 1080, facing: -1, phase: 1.7, correctCount: 2, trashCount: 2, grandmaCount: 0, score: 80, quizScore: 50, bonusScore: 30 },
-        { name: "Citra 6C", role: "student", gender: "female", subject: "Tahfidz", skin: "hijau_madrasah", x: 3380, y: 1080, facing: 1, phase: 3.1, correctCount: 1, trashCount: 3, grandmaCount: 1, score: 105, quizScore: 30, bonusScore: 75 }
+        { name: "Aisyah 6C", role: "student", gender: "female", customColor: "#ec4899", emoticon: "happy", subject: "IPAS", skin: "sd_standard", x: 2050, y: 2100, facing: 1, phase: 0, correctCount: 3, trashCount: 4, grandmaCount: 1, score: 135, quizScore: 75, bonusScore: 60 },
+        { name: "Bima 6C", role: "student", gender: "male", customColor: "#0ea5e9", emoticon: "cool", subject: "Akidah", skin: "anime_shinobi", x: 1000, y: 1080, facing: -1, phase: 1.7, correctCount: 2, trashCount: 2, grandmaCount: 0, score: 80, quizScore: 50, bonusScore: 30 },
+        { name: "Citra 6C", role: "student", gender: "female", customColor: "#10b981", emoticon: "smile", subject: "Tahfidz", skin: "avenger_iron", x: 3380, y: 1080, facing: 1, phase: 3.1, correctCount: 1, trashCount: 3, grandmaCount: 1, score: 105, quizScore: 30, bonusScore: 75 }
       ];
       if (state.role === "student") {
-        bots.push({ name: "Pak M. Syukri (Guru)", role: "teacher", gender: "male", subject: "Guru", skin: "guru_wibawa", x: 2120, y: 2050, facing: 1, phase: 0.8, score: 0 });
+        bots.push({ name: "Pak M. Syukri (Guru)", role: "teacher", gender: "male", customColor: "#f59e0b", emoticon: "smile", subject: "Guru", skin: "sd_standard", x: 2120, y: 2050, facing: 1, phase: 0.8, score: 0 });
       }
     }
 
@@ -1455,9 +2131,7 @@
       }
     }
 
-    let audioCtx = null;
-    let bgmStep = 0;
-    let currentLocationName = "W-06: Pusat Kota & Pasar";
+    let audioCtx = null, bgmStep = 0, currentLocationName = "W-06: Pusat Kota & Pasar";
 
     function initAudioEngine() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1478,10 +2152,8 @@
       osc.frequency.exponentialRampToValueAtTime(48, audioCtx.currentTime + 0.045);
       gain.gain.setValueAtTime(0.025, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.05);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.052);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.052);
     }
 
     function playRewardFanfare() {
@@ -1496,10 +2168,8 @@
         osc.frequency.setValueAtTime(freq, t);
         gain.gain.setValueAtTime(0.06, t);
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(t);
-        osc.stop(t + 0.15);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(t); osc.stop(t + 0.15);
       });
     }
 
@@ -1512,10 +2182,8 @@
       osc.frequency.value = notes[bgmStep % notes.length];
       gain.gain.setValueAtTime(0.022, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.48);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.5);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.5);
       bgmStep++;
     }
 
@@ -1523,8 +2191,7 @@
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === "suspended") audioCtx.resume();
       const now = audioCtx.currentTime;
-      const pitches = [620, 580, 540, 500, 460, 420];
-      pitches.forEach((freq, i) => {
+      [620, 580, 540, 500, 460, 420].forEach((freq, i) => {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = "sine";
@@ -1533,10 +2200,8 @@
         osc.frequency.exponentialRampToValueAtTime(freq * 0.72, t + 0.11);
         gain.gain.setValueAtTime(0.09, t);
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(t);
-        osc.stop(t + 0.125);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(t); osc.stop(t + 0.125);
       });
     }
 
@@ -1552,10 +2217,8 @@
       osc.frequency.linearRampToValueAtTime(68, now + 0.48);
       gain.gain.setValueAtTime(0.07, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.52);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.52);
     }
 
     function toggleMusic() {
@@ -1575,18 +2238,14 @@
 
       let worldX, worldY;
       if (state.insideBuilding) {
-        const ox = canvas.width / 2 - 400;
-        const oy = canvas.height / 2 - 300;
-        worldX = sx - ox;
-        worldY = sy - oy;
+        worldX = sx - (canvas.width / 2 - 400);
+        worldY = sy - (canvas.height / 2 - 300);
       } else {
         const zoom = CAMERA_ZOOM;
         const viewW = canvas.width / zoom;
         const viewH = canvas.height / zoom;
-        const camX = player.x - viewW / 2;
-        const camY = player.y - viewH / 2;
-        worldX = camX + sx / zoom;
-        worldY = camY + sy / zoom;
+        worldX = (player.x - viewW / 2) + sx / zoom;
+        worldY = (player.y - viewH / 2) + sy / zoom;
       }
 
       const targetIndoor = state.insideBuilding || null;
@@ -1664,11 +2323,9 @@
       if (grandma.needsHelp && Math.hypot(player.x - grandma.x, player.y - grandma.y) < 90) {
         state.escortingGrandma = true;
         if (grandma.y < 2400) {
-          grandma.dropOffX = grandma.x;
-          grandma.dropOffY = 2580;
+          grandma.dropOffX = grandma.x; grandma.dropOffY = 2580;
         } else {
-          grandma.dropOffX = grandma.x;
-          grandma.dropOffY = 2220;
+          grandma.dropOffX = grandma.x; grandma.dropOffY = 2220;
         }
         showToast("👵 Opsi 'Nenek Sebrangkan' aktif! Gandeng Nenek ke lingkaran hijau tujuan.");
       } else if (!grandma.needsHelp) {
@@ -1694,13 +2351,9 @@
       for (const b of BUILDINGS) {
         if (Math.hypot(player.x - b.doorX, player.y - b.doorY) < 76) {
           state.insideBuilding = b.id;
-          player.x = b.entryX;
-          player.y = b.entryY;
-          player.facing = 1;
+          player.x = b.entryX; player.y = b.entryY; player.facing = 1;
           showToast(`🚪 Di dalam ${b.name}`);
-          if (b.id === "costume_house") {
-            openCostumeModal();
-          }
+          if (b.id === "costume_house") openCostumeModal();
           return;
         }
       }
@@ -1730,7 +2383,7 @@
       const btnDoor = document.getElementById("btnDoor");
       if (!btnDoor) return;
       if (state.insideBuilding === "costume_house" && Math.hypot(player.x - 400, player.y - 250) < 110) {
-        btnDoor.textContent = "👗 Buka Toko Baju";
+        btnDoor.textContent = "👗 Buka Ruang Kostum";
         return;
       }
       if (state.insideBuilding) {
@@ -1743,15 +2396,11 @@
 
     function findNearbyQuestionSpot() {
       const targetIndoor = state.insideBuilding || null;
-      let best = null;
-      let bestDist = Infinity;
+      let best = null, bestDist = Infinity;
       for (const sp of QUESTION_SPOTS) {
         if (sp.indoor !== targetIndoor) continue;
         const d = Math.hypot(player.x - sp.x, player.y - sp.y);
-        if (d <= sp.reach && d < bestDist) {
-          best = sp;
-          bestDist = d;
-        }
+        if (d <= sp.reach && d < bestDist) { best = sp; bestDist = d; }
       }
       return best;
     }
@@ -1770,23 +2419,21 @@
       }
     }
 
-    let quizAnsweredLock = false;
-    let quizAutoCloseTimer = null;
+    let quizAnsweredLock = false, quizAutoCloseTimer = null;
 
     function openLocationQuiz() {
       if (!activeQuestionSpot) {
         showToast("❓ Dekati dulu simbol pertanyaan (❓) di lokasi wilayah, lalu klik simbolnya!");
         return;
       }
-      if (quizAutoCloseTimer) {
-        clearTimeout(quizAutoCloseTimer);
-        quizAutoCloseTimer = null;
-      }
+      if (quizAutoCloseTimer) { clearTimeout(quizAutoCloseTimer); quizAutoCloseTimer = null; }
       quizAnsweredLock = false;
       const spot = activeQuestionSpot;
-      const list = QUIZ_BANK[spot.subj] || QUIZ_BANK["Bahasa_Indo"];
+      const subjKey = QUIZ_BANK[state.subject] && QUIZ_BANK[state.subject].length > 0 ? state.subject : spot.subj;
+      const list = QUIZ_BANK[subjKey] || QUIZ_BANK["Bahasa_Indo"];
       const qObj = list[Math.floor(Math.random() * list.length)];
-      const subjLabel = formatSubjectLabel(spot.subj);
+      const subjLabel = getSubjectInfo(subjKey).label;
+
       document.getElementById("qModalTitle").textContent = `📘 Soal ${subjLabel}`;
       document.getElementById("qModalSub").textContent = `📍 ${spot.label} (+20 Poin & +20 Koin + Bonus Combo)`;
       document.getElementById("qModalText").textContent = qObj.q;
@@ -1823,9 +2470,7 @@
             showToast("❌ Belum tepat, streak reset. Baca catatan singkat lalu coba lagi!");
           }
           quizAutoCloseTimer = setTimeout(() => {
-            if (!document.getElementById("quizModal").classList.contains("hidden")) {
-              closeQuizModal();
-            }
+            if (!document.getElementById("quizModal").classList.contains("hidden")) closeQuizModal();
           }, 3400);
         };
         opts.appendChild(b);
@@ -1834,17 +2479,14 @@
     }
 
     function closeQuizModal() {
-      if (quizAutoCloseTimer) {
-        clearTimeout(quizAutoCloseTimer);
-        quizAutoCloseTimer = null;
-      }
+      if (quizAutoCloseTimer) { clearTimeout(quizAutoCloseTimer); quizAutoCloseTimer = null; }
       document.getElementById("quizModal").classList.add("hidden");
     }
 
     function addScore(qPts, bPts, cPts = 0) {
       state.quizScore += qPts;
       state.bonusScore += bPts;
-      state.score = state.quizScore + state.bonusScore;
+      state.score = Math.max(0, state.quizScore + state.bonusScore);
       state.coins = Math.max(0, state.coins + cPts);
       document.getElementById("hudScore").textContent = state.score;
       document.getElementById("hudCoins").textContent = state.coins;
@@ -1853,13 +2495,9 @@
     function respawnToSpawnPoint(pointDelta, reasonMsg, nowMs = performance.now()) {
       if (nowMs < state.invulnUntil) return;
       state.invulnUntil = nowMs + 2200;
-      state.streak = 0;
-      updateQuestUI();
-      state.insideBuilding = null;
-      state.ridingBoat = null;
-      state.escortingGrandma = false;
-      player.x = SPAWN_POINT.x;
-      player.y = SPAWN_POINT.y;
+      state.streak = 0; updateQuestUI();
+      state.insideBuilding = null; state.ridingBoat = null; state.escortingGrandma = false;
+      player.x = SPAWN_POINT.x; player.y = SPAWN_POINT.y;
       addScore(0, pointDelta, 0);
       showToast(`🔄 ${reasonMsg} Kembali ke titik spawn (${pointDelta} Poin)!`);
     }
@@ -1867,12 +2505,9 @@
     function sendToHospital(reasonMsg, nowMs = performance.now()) {
       if (nowMs < state.invulnUntil) return;
       state.invulnUntil = nowMs + 2200;
-      state.streak = 0;
-      updateQuestUI();
-      state.ridingBoat = null;
-      state.escortingGrandma = false;
-      player.x = HOSPITAL.spawnX;
-      player.y = HOSPITAL.spawnY;
+      state.streak = 0; updateQuestUI();
+      state.ridingBoat = null; state.escortingGrandma = false;
+      player.x = HOSPITAL.spawnX; player.y = HOSPITAL.spawnY;
       addScore(0, -20, 0);
       showToast(`🏥 ${reasonMsg} Spawn di Rumah Sakit W-05 (-20 Poin)!`);
     }
@@ -1882,44 +2517,39 @@
       state.cycleCountdown = DAY_NIGHT_CYCLE_SEC;
       if (state.role === "teacher") {
         broadcastState({ type: "SYNC_ENV", isNight: state.isNight, cycleCountdown: state.cycleCountdown, auto: isAuto });
+        pushCloudRoomUpdate({ isNight: state.isNight, cycleCountdown: state.cycleCountdown });
       }
-      if (state.isNight) {
-        playGhostLaugh();
-        playPredatorRoar();
-      }
+      if (state.isNight) { playGhostLaugh(); playPredatorRoar(); }
       const prefix = isAuto ? "⏰ Siklus 4 menit:" : "👨‍🏫 Mode diubah:";
-      showToast(state.isNight
-        ? `${prefix} 🌙 Mode Malam! Pocong, Harimau, Gajah & Dinosaurus keluar!`
-        : `${prefix} ☀️ Mode Siang! Semua ancaman malam menghilang.`);
+      showToast(state.isNight ? `${prefix} 🌙 Mode Malam! Pocong, Harimau, Gajah & Dinosaurus keluar!` : `${prefix} ☀️ Mode Siang! Semua ancaman malam menghilang.`);
     }
 
-    function toggleDayNight() {
-      applyDayNightChange(false);
-    }
+    function toggleDayNight() { applyDayNightChange(false); }
 
     let inspectIdx = 0;
     function teleportToStudent() {
       if (bots.length === 0) return;
       const target = bots[inspectIdx % bots.length];
       inspectIdx++;
-      state.insideBuilding = null;
-      state.ridingBoat = null;
-      player.x = target.x + 35;
-      player.y = target.y;
+      state.insideBuilding = null; state.ridingBoat = null;
+      player.x = target.x + 35; player.y = target.y;
       showToast(`🔍 Memeriksa murid: ${target.name} (Poin: ${target.score})`);
     }
 
     function spawnBonusEvent() {
       spawnTrashItems(10);
-      grandma.needsHelp = true;
-      grandma.cooldown = 0;
+      grandma.needsHelp = true; grandma.cooldown = 0;
       showToast("✨ Sampah baru & permintaan bantuan Nenek diaktifkan!");
     }
 
     let lastRecapRows = [];
     function endMatch(fromRemote = false) {
       state.running = false;
-      if (!fromRemote && state.role === "teacher") broadcastState({ type: "END_MATCH" });
+      state.matchEnded = true;
+      if (!fromRemote && state.role === "teacher") {
+        broadcastState({ type: "END_MATCH" });
+        pushCloudRoomUpdate({ matchEnded: true });
+      }
       const tbody = document.getElementById("recapBody");
       tbody.innerHTML = "";
       const allPlayers = getAllParticipants().filter(p => p.role === "student").sort((a, b) => b.score - a.score);
@@ -1930,7 +2560,7 @@
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><b>${p.name}</b></td>
-          <td>${formatSubjectLabel(p.subject)}</td>
+          <td>${getSubjectInfo(p.subject).label}</td>
           <td>${p.correctCount} Soal • ♻️${p.trashCount} • 👵${p.grandmaCount}</td>
           <td>${p.quizScore}</td>
           <td>${p.bonusScore}</td>
@@ -1947,32 +2577,21 @@
       const lines = [headers.join(",")];
       lastRecapRows.forEach(p => {
         const done = isTargetCompleted(p) ? "Tuntas" : "Belum";
-        lines.push([
-          `"${p.name}"`,
-          `"${formatSubjectLabel(p.subject)}"`,
-          p.correctCount,
-          p.trashCount,
-          p.grandmaCount,
-          p.quizScore,
-          p.bonusScore,
-          p.score,
-          `"${done}"`
-        ].join(","));
+        lines.push([`"${p.name}"`, `"${getSubjectInfo(p.subject).label}"`, p.correctCount, p.trashCount, p.grandmaCount, p.quizScore, p.bonusScore, p.score, `"${done}"`].join(","));
       });
       const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = `rekap-nilai-${state.room || "kelas-6c"}.csv`;
-      a.click();
+      a.href = url; a.download = `rekap-nilai-${state.room || "kelas-6c"}.csv`; a.click();
       URL.revokeObjectURL(url);
       showToast("📥 File rekap nilai CSV berhasil diunduh!");
     }
 
     let lastSec = performance.now();
+    let lastCloudSyncMs = 0;
+
     function update(now) {
       if (!state.running) return;
-
       if (now - lastSec >= 1000) {
         lastSec = now;
         if (state.timeLeft > 0) {
@@ -1981,20 +2600,15 @@
           const s = String(state.timeLeft % 60).padStart(2, "0");
           document.getElementById("hudTimer").textContent = `${m}:${s}`;
 
-          if (state.cycleCountdown > 1) {
-            state.cycleCountdown--;
-          } else {
-            applyDayNightChange(true);
-          }
+          if (state.cycleCountdown > 1) state.cycleCountdown--;
+          else applyDayNightChange(true);
+
           const cm = String(Math.floor(state.cycleCountdown / 60)).padStart(2, "0");
           const cs = String(state.cycleCountdown % 60).padStart(2, "0");
           const cycleEl = document.getElementById("cycleInfo");
-          if (cycleEl) {
-            cycleEl.textContent = `Otomatis ${state.isNight ? "Siang" : "Malam"}: ${cm}:${cs}`;
-          }
+          if (cycleEl) cycleEl.textContent = `Otomatis ${state.isNight ? "Siang" : "Malam"}: ${cm}:${cs}`;
         } else {
-          endMatch();
-          return;
+          endMatch(); return;
         }
         if (!grandma.needsHelp && grandma.cooldown > 0) {
           grandma.cooldown--;
@@ -2005,14 +2619,9 @@
         }
       }
 
-      birds.forEach(bd => {
-        bd.x += bd.vx;
-        bd.wing += 0.16;
-        if (bd.x > SEA_X - 60) bd.x = 120;
-      });
+      birds.forEach(bd => { bd.x += bd.vx; bd.wing += 0.16; if (bd.x > SEA_X - 60) bd.x = 120; });
 
-      let mx = joyVec.x;
-      let my = joyVec.y;
+      let mx = joyVec.x, my = joyVec.y;
       if (keys["w"] || keys["arrowup"]) my -= 1;
       if (keys["s"] || keys["arrowdown"]) my += 1;
       if (keys["a"] || keys["arrowleft"]) mx -= 1;
@@ -2032,14 +2641,10 @@
         mx /= len; my /= len;
         if (Math.abs(mx) > 0.12) player.facing = mx > 0 ? 1 : -1;
         player.moving = true;
-        player.x += mx * curSpeed;
-        player.y += my * curSpeed;
+        player.x += mx * curSpeed; player.y += my * curSpeed;
         player.walkPhase += curSpeed * 0.11;
         player.stepAccum += curSpeed;
-        if (player.stepAccum >= 46) {
-          player.stepAccum = 0;
-          playStepSound();
-        }
+        if (player.stepAccum >= 46) { player.stepAccum = 0; playStepSound(); }
       } else {
         player.moving = false;
       }
@@ -2055,13 +2660,10 @@
         const distBall = Math.hypot(player.x - soccerBall.x, player.y - soccerBall.y);
         if (distBall < player.r + soccerBall.r + 6) {
           const ang = Math.atan2(soccerBall.y - player.y, soccerBall.x - player.x);
-          soccerBall.vx = Math.cos(ang) * 6.5;
-          soccerBall.vy = Math.sin(ang) * 6.5;
+          soccerBall.vx = Math.cos(ang) * 6.5; soccerBall.vy = Math.sin(ang) * 6.5;
         }
-        soccerBall.x += soccerBall.vx;
-        soccerBall.y += soccerBall.vy;
-        soccerBall.vx *= 0.92;
-        soccerBall.vy *= 0.92;
+        soccerBall.x += soccerBall.vx; soccerBall.y += soccerBall.vy;
+        soccerBall.vx *= 0.92; soccerBall.vy *= 0.92;
         soccerBall.x = Math.max(SOCCER_FIELD.x + 18, Math.min(SOCCER_FIELD.x + SOCCER_FIELD.w - 18, soccerBall.x));
         soccerBall.y = Math.max(SOCCER_FIELD.y + 18, Math.min(SOCCER_FIELD.y + SOCCER_FIELD.h - 18, soccerBall.y));
 
@@ -2069,8 +2671,7 @@
           const b = boats.find(item => item.id === state.ridingBoat);
           if (b) {
             if (player.x < SEA_X + 20) player.x = SEA_X + 20;
-            b.x = player.x;
-            b.y = player.y;
+            b.x = player.x; b.y = player.y;
           }
         }
 
@@ -2078,8 +2679,7 @@
           s.jawPhase += 0.12;
           const distP = Math.hypot(player.x - s.x, player.y - s.y);
           if (isInSea(player.x) && !state.ridingBoat && !onIsland && distP < 580) {
-            s.x += ((player.x - s.x) / distP) * 3.1;
-            s.y += ((player.y - s.y) / distP) * 3.1;
+            s.x += ((player.x - s.x) / distP) * 3.1; s.y += ((player.y - s.y) / distP) * 3.1;
             if (distP < 34) sendToHospital("Digigit Hiu di Perairan W-09!", now);
           } else {
             s.x += s.vx; s.y += s.vy;
@@ -2093,13 +2693,11 @@
           const distP = Math.hypot(player.x - c.x, player.y - c.y);
           if (isInLake(player.x, player.y) && !onIsland && !onLakeBridge && distP < 440) {
             c.angle = Math.atan2(player.y - c.y, player.x - c.x);
-            c.x += Math.cos(c.angle) * 2.9;
-            c.y += Math.sin(c.angle) * 2.9;
+            c.x += Math.cos(c.angle) * 2.9; c.y += Math.sin(c.angle) * 2.9;
             if (distP < 32) sendToHospital("Digigit Buaya di Danau W-02!", now);
           } else {
             const orbitAng = Math.atan2(c.y - LAKE.y, c.x - LAKE.x) + 0.015;
-            c.x = LAKE.x + Math.cos(orbitAng) * 320;
-            c.y = LAKE.y + Math.sin(orbitAng) * 320;
+            c.x = LAKE.x + Math.cos(orbitAng) * 320; c.y = LAKE.y + Math.sin(orbitAng) * 320;
             c.angle = orbitAng + Math.PI / 2;
           }
         });
@@ -2111,7 +2709,6 @@
           if (v.vx < 0 && v.x < 40) v.x = SEA_X - 40;
           if (v.vy > 0 && v.y > WORLD_H - 40) v.y = 40;
           if (v.vy < 0 && v.y < 40) v.y = WORLD_H - 40;
-
           if (!onBridge && Math.hypot(player.x - v.x, player.y - v.y) < 36) {
             sendToHospital(`Tertabrak ${v.type === "car" ? "Mobil" : "Motor"} di Jalan Raya!`, now);
           }
@@ -2121,49 +2718,34 @@
           const dx = (player.x - 28 * player.facing) - grandma.x;
           const dy = player.y - grandma.y;
           if (Math.abs(dx) > 1.5) grandma.facing = dx > 0 ? 1 : -1;
-          grandma.x += dx * 0.14;
-          grandma.y += dy * 0.14;
+          grandma.x += dx * 0.14; grandma.y += dy * 0.14;
         } else {
           if (Math.abs(grandma.vx) > 0.1) grandma.facing = grandma.vx > 0 ? 1 : -1;
-          grandma.x += grandma.vx;
-          grandma.y += grandma.vy;
+          grandma.x += grandma.vx; grandma.y += grandma.vy;
           if (grandma.x < 300 || grandma.x > 4050) grandma.vx *= -1;
           if (grandma.y < 300 || grandma.y > 4300 || (grandma.y > 2240 && grandma.y < 2540)) grandma.vy *= -1;
-          if (Math.random() < 0.01) {
-            grandma.vx = (Math.random() - 0.5) * 1.6;
-            grandma.vy = (Math.random() - 0.5) * 1.6;
-          }
+          if (Math.random() < 0.01) { grandma.vx = (Math.random() - 0.5) * 1.6; grandma.vy = (Math.random() - 0.5) * 1.6; }
         }
 
         let nearTeacher = state.role === "teacher";
-        bots.forEach(b => {
-          if (b.role === "teacher" && Math.hypot(player.x - b.x, player.y - b.y) < 175) nearTeacher = true;
-        });
-        Object.values(remotePeers).forEach(rp => {
-          if (rp.role === "teacher" && rp.name !== state.name && Math.hypot(player.x - rp.x, player.y - rp.y) < 175) nearTeacher = true;
-        });
-        const insideAnyBuilding = !!state.insideBuilding;
+        bots.forEach(b => { if (b.role === "teacher" && Math.hypot(player.x - b.x, player.y - b.y) < 175) nearTeacher = true; });
+        Object.values(remotePeers).forEach(rp => { if (rp.role === "teacher" && rp.name !== state.name && Math.hypot(player.x - rp.x, player.y - rp.y) < 175) nearTeacher = true; });
         const inPost = GUARD_POSTS.some(gp => Math.hypot(player.x - gp.x, player.y - gp.y) < gp.r);
-        player.safe = !state.isNight || insideAnyBuilding || inPost || nearTeacher;
+        player.safe = !state.isNight || !!state.insideBuilding || inPost || nearTeacher;
 
         if (state.isNight) {
           pocongs.forEach(p => {
             p.hopPhase += 0.15;
             const dist = Math.hypot(player.x - p.x, player.y - p.y);
             if (dist < 540 && !player.safe) {
-              p.x += ((player.x - p.x) / dist) * p.speed;
-              p.y += ((player.y - p.y) / dist) * p.speed;
+              p.x += ((player.x - p.x) / dist) * p.speed; p.y += ((player.y - p.y) / dist) * p.speed;
               if (now - lastLaughTime > 4200) {
-                lastLaughTime = now;
-                playGhostLaugh();
+                lastLaughTime = now; playGhostLaugh();
                 showToast("👻 Hihihi... Pocong mendekat! Masuk Rumah/Masjid, Posko, atau dekati Pak Guru!");
               }
-              if (dist < 33 && !player.safe) {
-                respawnToSpawnPoint(-10, "Terserang Pocong!", now);
-              }
+              if (dist < 33 && !player.safe) respawnToSpawnPoint(-10, "Terserang Pocong!", now);
             } else {
-              p.x += Math.cos(p.hopPhase * 0.25) * 1.2;
-              p.y += Math.sin(p.hopPhase * 0.25) * 1.2;
+              p.x += Math.cos(p.hopPhase * 0.25) * 1.2; p.y += Math.sin(p.hopPhase * 0.25) * 1.2;
             }
           });
 
@@ -2171,26 +2753,20 @@
             pred.stepPhase += 0.18;
             const dist = Math.hypot(player.x - pred.x, player.y - pred.y);
             if (dist < 600 && !player.safe) {
-              const dx = player.x - pred.x;
-              const dy = player.y - pred.y;
+              const dx = player.x - pred.x, dy = player.y - pred.y;
               if (Math.abs(dx) > 1) pred.facing = dx > 0 ? 1 : -1;
-              pred.x += (dx / dist) * pred.speed;
-              pred.y += (dy / dist) * pred.speed;
+              pred.x += (dx / dist) * pred.speed; pred.y += (dy / dist) * pred.speed;
               if (now - lastRoarTime > 4800) {
-                lastRoarTime = now;
-                playPredatorRoar();
+                lastRoarTime = now; playPredatorRoar();
                 showToast(`⚠️ ${pred.label} mengejar! Berlindung di Rumah/Masjid, Posko, atau dekat Pak Guru!`);
               }
-              if (dist < pred.hitDist && !player.safe) {
-                respawnToSpawnPoint(pred.penalty, `Terserang ${pred.label}!`, now);
-              }
+              if (dist < pred.hitDist && !player.safe) respawnToSpawnPoint(pred.penalty, `Terserang ${pred.label}!`, now);
             } else {
               const patrolX = pred.x + Math.cos(pred.stepPhase * 0.18) * 1.1;
               const patrolY = pred.y + Math.sin(pred.stepPhase * 0.18) * 1.1;
               if (!isInSea(patrolX) && !isInLake(patrolX, patrolY)) {
                 if (Math.abs(patrolX - pred.x) > 0.05) pred.facing = patrolX - pred.x > 0 ? 1 : -1;
-                pred.x = patrolX;
-                pred.y = patrolY;
+                pred.x = patrolX; pred.y = patrolY;
               }
             }
           });
@@ -2199,8 +2775,7 @@
 
       bots.forEach((b, i) => {
         const prevX = b.x;
-        b.x += Math.cos(now * 0.001 + i) * 0.6;
-        b.y += Math.sin(now * 0.0012 + i) * 0.6;
+        b.x += Math.cos(now * 0.001 + i) * 0.6; b.y += Math.sin(now * 0.0012 + i) * 0.6;
         if (Math.abs(b.x - prevX) > 0.05) b.facing = b.x - prevX > 0 ? 1 : -1;
       });
 
@@ -2218,19 +2793,33 @@
       const timeLabel = state.isNight ? `🌙 Malam (${cm}:${cs})` : `☀️ Siang (${cm}:${cs})`;
       document.getElementById("hudStatus").textContent = `${timeLabel} • 📍 ${currentLocationName} ${player.safe ? "🛡️" : "⚠️"}`;
 
-      broadcastState({
-        type: "POS", clientId, name: state.name, role: state.role, gender: state.gender, subject: state.subject, skin: state.skin,
+      const posPayload = {
+        clientId, name: state.name, role: state.role, gender: state.gender,
+        customColor: state.customColor, emoticon: state.emoticon, subject: state.subject, skin: state.skin,
         x: player.x, y: player.y, insideBuilding: state.insideBuilding, micOn: state.micOn,
         facing: player.facing, moving: player.moving, walkPhase: player.walkPhase,
         score: state.score, quizScore: state.quizScore, bonusScore: state.bonusScore,
-        correctCount: state.correctCount, trashCount: state.trashCount, grandmaCount: state.grandmaCount
-      });
+        correctCount: state.correctCount, trashCount: state.trashCount, grandmaCount: state.grandmaCount,
+        status: "Di Arena"
+      };
+      broadcastState({ type: "POS", ...posPayload });
+      saveLocalPeerSnapshot(state.room, posPayload);
+
+      if (cloudConnected && now - lastCloudSyncMs >= 1500) {
+        lastCloudSyncMs = now;
+        pushCloudPeerSnapshot(posPayload);
+        if (state.role === "teacher") {
+          pushCloudRoomUpdate({
+            timeLeft: state.timeLeft,
+            isNight: state.isNight,
+            cycleCountdown: state.cycleCountdown,
+            subject: state.subject
+          });
+        }
+      }
     }
 
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
     window.addEventListener("resize", resize);
     resize();
 
@@ -2238,22 +2827,11 @@
       WORLD_REGIONS.forEach(reg => {
         ctx.save();
         ctx.translate(reg.x, reg.y - 68);
-
-        ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
-        ctx.strokeStyle = reg.color;
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.roundRect(-98, -24, 196, 38, 10);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = reg.color;
-        ctx.font = "900 11px sans-serif";
-        ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(15, 23, 42, 0.88)"; ctx.strokeStyle = reg.color; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.roundRect(-98, -24, 196, 38, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = reg.color; ctx.font = "900 11px sans-serif"; ctx.textAlign = "center";
         ctx.fillText(reg.code, 0, -9);
-
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "bold 10.5px sans-serif";
+        ctx.fillStyle = "#f8fafc"; ctx.font = "bold 10.5px sans-serif";
         ctx.fillText(reg.name.toUpperCase(), 0, 6);
         ctx.restore();
       });
@@ -2264,9 +2842,7 @@
       let targetX = null, targetY = null, arrowColor = "#fde047";
 
       if (state.escortingGrandma) {
-        targetX = grandma.dropOffX;
-        targetY = grandma.dropOffY;
-        arrowColor = "#4ade80";
+        targetX = grandma.dropOffX; targetY = grandma.dropOffY; arrowColor = "#4ade80";
       } else if (state.correctCount < 3) {
         const mySpots = QUESTION_SPOTS.filter(sp => sp.indoor === null && sp.subj === state.subject);
         const pool = mySpots.length > 0 ? mySpots : QUESTION_SPOTS.filter(sp => sp.indoor === null);
@@ -2275,125 +2851,71 @@
           const d = Math.hypot(sp.x - player.x, sp.y - player.y);
           if (d < bestD) { bestD = d; best = sp; }
         });
-        if (best && bestD > 95) {
-          targetX = best.x;
-          targetY = best.y;
-          arrowColor = "#fde047";
-        }
+        if (best && bestD > 95) { targetX = best.x; targetY = best.y; arrowColor = "#fde047"; }
       }
 
       if (targetX === null || targetY === null) return;
       const ang = Math.atan2(targetY - player.y, targetX - player.x);
       const distR = 38;
-      const ax = player.x + Math.cos(ang) * distR;
-      const ay = player.y + Math.sin(ang) * distR;
-
       ctx.save();
-      ctx.translate(ax, ay);
+      ctx.translate(player.x + Math.cos(ang) * distR, player.y + Math.sin(ang) * distR);
       ctx.rotate(ang);
-      ctx.fillStyle = arrowColor;
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(8, 0);
-      ctx.lineTo(-5, -5.5);
-      ctx.lineTo(-2.5, 0);
-      ctx.lineTo(-5, 5.5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      ctx.fillStyle = arrowColor; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-5, -5.5); ctx.lineTo(-2.5, 0); ctx.lineTo(-5, 5.5); ctx.closePath();
+      ctx.fill(); ctx.stroke();
       ctx.restore();
     }
 
     function drawSidewalks() {
       ctx.save();
-      ctx.fillStyle = "#cbd5e1";
-      ctx.strokeStyle = "#64748b";
-      ctx.lineWidth = 2;
+      ctx.fillStyle = "#cbd5e1"; ctx.strokeStyle = "#64748b"; ctx.lineWidth = 2;
+      ctx.fillRect(0, 2292, SEA_X - 28, 28); ctx.strokeRect(0, 2292, SEA_X - 28, 28);
+      ctx.fillRect(0, 2480, SEA_X - 28, 28); ctx.strokeRect(0, 2480, SEA_X - 28, 28);
+      ctx.fillRect(2292, 0, 28, WORLD_H); ctx.strokeRect(2292, 0, 28, WORLD_H);
+      ctx.fillRect(2480, 0, 28, WORLD_H); ctx.strokeRect(2480, 0, 28, WORLD_H);
+      ctx.fillRect(2720, 1925, 30, 145); ctx.strokeRect(2720, 1925, 30, 145);
+      ctx.fillRect(2980, 1915, 30, 155); ctx.strokeRect(2980, 1915, 30, 155);
 
-      ctx.fillRect(0, 2292, SEA_X - 28, 28);
-      ctx.strokeRect(0, 2292, SEA_X - 28, 28);
-      ctx.fillRect(0, 2480, SEA_X - 28, 28);
-      ctx.strokeRect(0, 2480, SEA_X - 28, 28);
-
-      ctx.fillRect(2292, 0, 28, WORLD_H);
-      ctx.strokeRect(2292, 0, 28, WORLD_H);
-      ctx.fillRect(2480, 0, 28, WORLD_H);
-      ctx.strokeRect(2480, 0, 28, WORLD_H);
-
-      ctx.fillRect(2720, 1925, 30, 145);
-      ctx.strokeRect(2720, 1925, 30, 145);
-      ctx.fillRect(2980, 1915, 30, 155);
-      ctx.strokeRect(2980, 1915, 30, 155);
-
-      ctx.strokeStyle = "rgba(100, 116, 139, 0.35)";
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(100, 116, 139, 0.35)"; ctx.lineWidth = 1;
       for (let tx = 40; tx < SEA_X - 50; tx += 45) {
-        ctx.beginPath();
-        ctx.moveTo(tx, 2292); ctx.lineTo(tx, 2320);
-        ctx.moveTo(tx, 2480); ctx.lineTo(tx, 2508);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(tx, 2292); ctx.lineTo(tx, 2320); ctx.moveTo(tx, 2480); ctx.lineTo(tx, 2508); ctx.stroke();
       }
 
       PARK_BENCHES.forEach(bn => {
-        ctx.fillStyle = "#92400e";
-        ctx.strokeStyle = "#451a03";
-        ctx.lineWidth = 1.5;
-        ctx.fillRect(bn.x - 14, bn.y + 4, 28, 8);
-        ctx.strokeRect(bn.x - 14, bn.y + 4, 28, 8);
-        ctx.fillStyle = "#334155";
-        ctx.fillRect(bn.x - 12, bn.y + 12, 4, 5);
-        ctx.fillRect(bn.x + 8, bn.y + 12, 4, 5);
+        ctx.fillStyle = "#92400e"; ctx.strokeStyle = "#451a03"; ctx.lineWidth = 1.5;
+        ctx.fillRect(bn.x - 14, bn.y + 4, 28, 8); ctx.strokeRect(bn.x - 14, bn.y + 4, 28, 8);
+        ctx.fillStyle = "#334155"; ctx.fillRect(bn.x - 12, bn.y + 12, 4, 5); ctx.fillRect(bn.x + 8, bn.y + 12, 4, 5);
       });
 
       ZONE_SIGNS.forEach(zs => {
-        ctx.fillStyle = "#1e293b";
-        ctx.strokeStyle = "#facc15";
-        ctx.lineWidth = 1.6;
-        ctx.fillRect(zs.x - 115, zs.y - 16, 230, 20);
-        ctx.strokeRect(zs.x - 115, zs.y - 16, 230, 20);
-        ctx.fillStyle = "#fef08a";
-        ctx.font = "bold 9.5px sans-serif";
-        ctx.textAlign = "center";
+        ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.6;
+        ctx.fillRect(zs.x - 115, zs.y - 16, 230, 20); ctx.strokeRect(zs.x - 115, zs.y - 16, 230, 20);
+        ctx.fillStyle = "#fef08a"; ctx.font = "bold 9.5px sans-serif"; ctx.textAlign = "center";
         ctx.fillText(zs.text, zs.x, zs.y - 3);
       });
-
       ctx.restore();
     }
 
     function drawParkingLot() {
       ctx.save();
-      ctx.fillStyle = "#475569";
-      ctx.strokeStyle = "#e2e8f0";
-      ctx.lineWidth = 3;
+      ctx.fillStyle = "#475569"; ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 3;
       ctx.fillRect(PARKING_LOT.x, PARKING_LOT.y, PARKING_LOT.w, PARKING_LOT.h);
       ctx.strokeRect(PARKING_LOT.x, PARKING_LOT.y, PARKING_LOT.w, PARKING_LOT.h);
-
-      ctx.strokeStyle = "#fde047";
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2;
       for (let i = 0; i < 4; i++) {
         const sx = PARKING_LOT.x + 22 + i * 62;
-        ctx.strokeRect(sx, PARKING_LOT.y + 18, 48, 56);
-        ctx.strokeRect(sx, PARKING_LOT.y + 105, 48, 56);
+        ctx.strokeRect(sx, PARKING_LOT.y + 18, 48, 56); ctx.strokeRect(sx, PARKING_LOT.y + 105, 48, 56);
       }
-
-      ctx.fillStyle = "#38bdf8";
-      ctx.fillRect(PARKING_LOT.x + 28, PARKING_LOT.y + 26, 36, 40);
-      ctx.fillStyle = "#fb923c";
-      ctx.fillRect(PARKING_LOT.x + 90, PARKING_LOT.y + 26, 36, 40);
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 12px sans-serif";
-      ctx.textAlign = "center";
+      ctx.fillStyle = "#38bdf8"; ctx.fillRect(PARKING_LOT.x + 28, PARKING_LOT.y + 26, 36, 40);
+      ctx.fillStyle = "#fb923c"; ctx.fillRect(PARKING_LOT.x + 90, PARKING_LOT.y + 26, 36, 40);
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
       ctx.fillText(PARKING_LOT.label, PARKING_LOT.x + PARKING_LOT.w / 2, PARKING_LOT.y - 8);
       ctx.restore();
     }
 
     function drawFoodStall() {
       ctx.save();
-      ctx.fillStyle = "#fef3c7";
-      ctx.strokeStyle = "#92400e";
-      ctx.lineWidth = 2.5;
+      ctx.fillStyle = "#fef3c7"; ctx.strokeStyle = "#92400e"; ctx.lineWidth = 2.5;
       ctx.fillRect(FOOD_STALL.x, FOOD_STALL.y, FOOD_STALL.w, FOOD_STALL.h);
       ctx.strokeRect(FOOD_STALL.x, FOOD_STALL.y, FOOD_STALL.w, FOOD_STALL.h);
 
@@ -2403,67 +2925,35 @@
         ctx.fillStyle = stripeColors[i % 2];
         ctx.fillRect(FOOD_STALL.x - 8 + i * sw, FOOD_STALL.y - 24, sw, 26);
       }
-      ctx.strokeStyle = "#78350f";
-      ctx.strokeRect(FOOD_STALL.x - 8, FOOD_STALL.y - 24, FOOD_STALL.w + 16, 26);
+      ctx.strokeStyle = "#78350f"; ctx.strokeRect(FOOD_STALL.x - 8, FOOD_STALL.y - 24, FOOD_STALL.w + 16, 26);
 
-      ctx.fillStyle = "#f59e0b";
-      ctx.fillRect(FOOD_STALL.x + 22, FOOD_STALL.y + 34, 76, 36);
-      ctx.fillStyle = "#10b981";
-      ctx.beginPath(); ctx.arc(FOOD_STALL.x + 42, FOOD_STALL.y + 52, 8, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#ef4444";
-      ctx.beginPath(); ctx.arc(FOOD_STALL.x + 72, FOOD_STALL.y + 52, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f59e0b"; ctx.fillRect(FOOD_STALL.x + 22, FOOD_STALL.y + 34, 76, 36);
+      ctx.fillStyle = "#10b981"; ctx.beginPath(); ctx.arc(FOOD_STALL.x + 42, FOOD_STALL.y + 52, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(FOOD_STALL.x + 72, FOOD_STALL.y + 52, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#78350f"; ctx.fillRect(FOOD_STALL.doorX - 18, FOOD_STALL.doorY - 32, 36, 32);
 
-      ctx.fillStyle = "#78350f";
-      ctx.fillRect(FOOD_STALL.doorX - 18, FOOD_STALL.doorY - 32, 36, 32);
-
-      ctx.fillStyle = "#fef08a";
-      ctx.font = "bold 12px sans-serif";
-      ctx.textAlign = "center";
+      ctx.fillStyle = "#fef08a"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
       ctx.fillText(FOOD_STALL.label, FOOD_STALL.x + FOOD_STALL.w / 2, FOOD_STALL.y + FOOD_STALL.h + 18);
       ctx.restore();
     }
 
     function drawSoccerField() {
       ctx.save();
-      const fx = SOCCER_FIELD.x;
-      const fy = SOCCER_FIELD.y;
-      const fw = SOCCER_FIELD.w;
-      const fh = SOCCER_FIELD.h;
-
-      ctx.fillStyle = "#16a34a";
-      ctx.strokeStyle = "#f8fafc";
-      ctx.lineWidth = 3.5;
-      ctx.fillRect(fx, fy, fw, fh);
-      ctx.strokeRect(fx, fy, fw, fh);
-
-      ctx.beginPath();
-      ctx.moveTo(fx + fw / 2, fy);
-      ctx.lineTo(fx + fw / 2, fy + fh);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(fx + fw / 2, fy + fh / 2, 54, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.strokeRect(fx, fy + fh * 0.25, 76, fh * 0.5);
-      ctx.strokeRect(fx + fw - 76, fy + fh * 0.25, 76, fh * 0.5);
+      const fx = SOCCER_FIELD.x, fy = SOCCER_FIELD.y, fw = SOCCER_FIELD.w, fh = SOCCER_FIELD.h;
+      ctx.fillStyle = "#16a34a"; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 3.5;
+      ctx.fillRect(fx, fy, fw, fh); ctx.strokeRect(fx, fy, fw, fh);
+      ctx.beginPath(); ctx.moveTo(fx + fw / 2, fy); ctx.lineTo(fx + fw / 2, fy + fh); ctx.stroke();
+      ctx.beginPath(); ctx.arc(fx + fw / 2, fy + fh / 2, 54, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeRect(fx, fy + fh * 0.25, 76, fh * 0.5); ctx.strokeRect(fx + fw - 76, fy + fh * 0.25, 76, fh * 0.5);
 
       ctx.fillStyle = "rgba(255,255,255,0.25)";
-      ctx.fillRect(fx - 22, fy + fh * 0.36, 22, fh * 0.28);
-      ctx.strokeRect(fx - 22, fy + fh * 0.36, 22, fh * 0.28);
-      ctx.fillRect(fx + fw, fy + fh * 0.36, 22, fh * 0.28);
-      ctx.strokeRect(fx + fw, fy + fh * 0.36, 22, fh * 0.28);
+      ctx.fillRect(fx - 22, fy + fh * 0.36, 22, fh * 0.28); ctx.strokeRect(fx - 22, fy + fh * 0.36, 22, fh * 0.28);
+      ctx.fillRect(fx + fw, fy + fh * 0.36, 22, fh * 0.28); ctx.strokeRect(fx + fw, fy + fh * 0.36, 22, fh * 0.28);
 
-      ctx.fillStyle = "#ffffff";
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(soccerBall.x, soccerBall.y, soccerBall.r, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(soccerBall.x, soccerBall.y, soccerBall.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 13px sans-serif";
-      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
       ctx.fillText(SOCCER_FIELD.label, fx + fw / 2, fy - 10);
       ctx.restore();
     }
@@ -2471,49 +2961,28 @@
     function drawMountain(mt) {
       ctx.save();
       ctx.fillStyle = "rgba(0,0,0,0.22)";
-      ctx.beginPath();
-      ctx.ellipse(mt.x + mt.w / 2, mt.y + mt.h + 6, mt.w * 0.52, 16, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.ellipse(mt.x + mt.w / 2, mt.y + mt.h + 6, mt.w * 0.52, 16, 0, 0, Math.PI * 2); ctx.fill();
 
-      ctx.fillStyle = "#57534e";
-      ctx.strokeStyle = "#1c1917";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(mt.x, mt.y + mt.h);
-      ctx.lineTo(mt.x + mt.w * 0.48, mt.y);
-      ctx.lineTo(mt.x + mt.w, mt.y + mt.h);
-      ctx.closePath();
+      ctx.fillStyle = "#57534e"; ctx.strokeStyle = "#1c1917"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(mt.x, mt.y + mt.h); ctx.lineTo(mt.x + mt.w * 0.48, mt.y); ctx.lineTo(mt.x + mt.w, mt.y + mt.h); ctx.closePath();
       ctx.fill(); ctx.stroke();
 
       ctx.fillStyle = "#78716c";
-      ctx.beginPath();
-      ctx.moveTo(mt.x + mt.w * 0.25, mt.y + mt.h);
-      ctx.lineTo(mt.x + mt.w * 0.68, mt.y + mt.h * 0.28);
-      ctx.lineTo(mt.x + mt.w * 1.05, mt.y + mt.h);
-      ctx.closePath();
+      ctx.beginPath(); ctx.moveTo(mt.x + mt.w * 0.25, mt.y + mt.h); ctx.lineTo(mt.x + mt.w * 0.68, mt.y + mt.h * 0.28); ctx.lineTo(mt.x + mt.w * 1.05, mt.y + mt.h); ctx.closePath();
       ctx.fill(); ctx.stroke();
 
       ctx.fillStyle = "#15803d";
       ctx.beginPath();
-      ctx.moveTo(mt.x, mt.y + mt.h);
-      ctx.lineTo(mt.x + mt.w * 0.26, mt.y + mt.h * 0.62);
-      ctx.lineTo(mt.x + mt.w * 0.52, mt.y + mt.h);
-      ctx.lineTo(mt.x + mt.w * 0.78, mt.y + mt.h * 0.65);
-      ctx.lineTo(mt.x + mt.w * 1.05, mt.y + mt.h);
-      ctx.closePath();
+      ctx.moveTo(mt.x, mt.y + mt.h); ctx.lineTo(mt.x + mt.w * 0.26, mt.y + mt.h * 0.62); ctx.lineTo(mt.x + mt.w * 0.52, mt.y + mt.h);
+      ctx.lineTo(mt.x + mt.w * 0.78, mt.y + mt.h * 0.65); ctx.lineTo(mt.x + mt.w * 1.05, mt.y + mt.h); ctx.closePath();
       ctx.fill();
 
       if (mt.snow) {
         ctx.fillStyle = "#f8fafc";
         ctx.beginPath();
-        ctx.moveTo(mt.x + mt.w * 0.48, mt.y);
-        ctx.lineTo(mt.x + mt.w * 0.36, mt.y + mt.h * 0.28);
-        ctx.lineTo(mt.x + mt.w * 0.44, mt.y + mt.h * 0.24);
-        ctx.lineTo(mt.x + mt.w * 0.48, mt.y + mt.h * 0.31);
-        ctx.lineTo(mt.x + mt.w * 0.53, mt.y + mt.h * 0.23);
-        ctx.lineTo(mt.x + mt.w * 0.60, mt.y + mt.h * 0.28);
-        ctx.closePath();
-        ctx.fill();
+        ctx.moveTo(mt.x + mt.w * 0.48, mt.y); ctx.lineTo(mt.x + mt.w * 0.36, mt.y + mt.h * 0.28); ctx.lineTo(mt.x + mt.w * 0.44, mt.y + mt.h * 0.24);
+        ctx.lineTo(mt.x + mt.w * 0.48, mt.y + mt.h * 0.31); ctx.lineTo(mt.x + mt.w * 0.53, mt.y + mt.h * 0.23); ctx.lineTo(mt.x + mt.w * 0.60, mt.y + mt.h * 0.28);
+        ctx.closePath(); ctx.fill();
       }
       ctx.restore();
     }
@@ -2524,149 +2993,76 @@
       ctx.fillRect(b.x + 8, b.y + 8, b.w, b.h);
 
       if (b.chimney) {
-        const cx = b.x + b.w - 48;
-        const cy = b.y - 52;
-        ctx.fillStyle = "#991b1b";
-        ctx.strokeStyle = "#0f172a";
-        ctx.lineWidth = 2;
-        ctx.fillRect(cx, cy, 24, 34);
-        ctx.strokeRect(cx, cy, 24, 34);
-
+        const cx = b.x + b.w - 48, cy = b.y - 52;
+        ctx.fillStyle = "#991b1b"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2;
+        ctx.fillRect(cx, cy, 24, 34); ctx.strokeRect(cx, cy, 24, 34);
         for (let s = 0; s < 3; s++) {
           const prog = ((nowMs * 0.0005 + s * 0.33) % 1);
-          const sy = cy - 8 - prog * 34;
-          const sx = cx + 12 + Math.sin(prog * 6 + s) * 8 + prog * 10;
           ctx.fillStyle = `rgba(241, 245, 249, ${(1 - prog) * 0.35})`;
-          ctx.beginPath();
-          ctx.arc(sx, sy, 5 + prog * 7, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(cx + 12 + Math.sin(prog * 6 + s) * 8 + prog * 10, cy - 8 - prog * 34, 5 + prog * 7, 0, Math.PI * 2); ctx.fill();
         }
       }
 
-      ctx.fillStyle = b.color;
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 2.5;
-      ctx.fillRect(b.x, b.y, b.w, b.h);
-      ctx.strokeRect(b.x, b.y, b.w, b.h);
+      ctx.fillStyle = b.color; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2.5;
+      ctx.fillRect(b.x, b.y, b.w, b.h); ctx.strokeRect(b.x, b.y, b.w, b.h);
 
       if (b.style === "modern_villa") {
-        ctx.fillStyle = b.roof;
-        ctx.fillRect(b.x - 10, b.y - 18, b.w + 20, 22);
-        ctx.strokeRect(b.x - 10, b.y - 18, b.w + 20, 22);
-        ctx.fillStyle = "#38bdf8";
-        ctx.fillRect(b.x + 22, b.y + 28, 68, 44);
-        ctx.strokeRect(b.x + 22, b.y + 28, 68, 44);
-        ctx.fillRect(b.x + b.w - 90, b.y + 28, 68, 44);
-        ctx.strokeRect(b.x + b.w - 90, b.y + 28, 68, 44);
+        ctx.fillStyle = b.roof; ctx.fillRect(b.x - 10, b.y - 18, b.w + 20, 22); ctx.strokeRect(b.x - 10, b.y - 18, b.w + 20, 22);
+        ctx.fillStyle = "#38bdf8"; ctx.fillRect(b.x + 22, b.y + 28, 68, 44); ctx.strokeRect(b.x + 22, b.y + 28, 68, 44);
+        ctx.fillRect(b.x + b.w - 90, b.y + 28, 68, 44); ctx.strokeRect(b.x + b.w - 90, b.y + 28, 68, 44);
       } else if (b.style === "ruko_shop" || b.style === "boutique") {
-        ctx.fillStyle = b.roof;
-        ctx.fillRect(b.x - 8, b.y - 24, b.w + 16, 28);
-        ctx.strokeRect(b.x - 8, b.y - 24, b.w + 16, 28);
-        ctx.fillStyle = "#fde047";
-        ctx.fillRect(b.x + 26, b.y + 12, b.w - 52, 20);
-        ctx.strokeRect(b.x + 26, b.y + 12, b.w - 52, 20);
-        ctx.fillStyle = "#0f172a";
-        ctx.font = "bold 10px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(b.type === "costume" ? "TOKO BAJU" : "RUKO W-07", b.x + b.w / 2, b.y + 25);
-
+        ctx.fillStyle = b.roof; ctx.fillRect(b.x - 8, b.y - 24, b.w + 16, 28); ctx.strokeRect(b.x - 8, b.y - 24, b.w + 16, 28);
+        ctx.fillStyle = "#fde047"; ctx.fillRect(b.x + 26, b.y + 12, b.w - 52, 20); ctx.strokeRect(b.x + 26, b.y + 12, b.w - 52, 20);
+        ctx.fillStyle = "#0f172a"; ctx.font = "bold 9.5px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(b.type === "costume" ? "RUANG KOSTUM" : "RUKO W-07", b.x + b.w / 2, b.y + 25);
         [[b.x + 22, b.y + 44], [b.x + b.w - 66, b.y + 44]].forEach(([wx, wy]) => {
-          ctx.fillStyle = state.isNight ? "#fde047" : "#bae6fd";
-          ctx.fillRect(wx, wy, 44, 34);
-          ctx.strokeRect(wx, wy, 44, 34);
+          ctx.fillStyle = state.isNight ? "#fde047" : "#bae6fd"; ctx.fillRect(wx, wy, 44, 34); ctx.strokeRect(wx, wy, 44, 34);
         });
       } else {
         ctx.fillStyle = b.roof;
-        ctx.beginPath();
-        ctx.moveTo(b.x - 18, b.y + 4);
-        ctx.lineTo(b.x + b.w / 2, b.y - 58);
-        ctx.lineTo(b.x + b.w + 18, b.y + 4);
-        ctx.closePath();
+        ctx.beginPath(); ctx.moveTo(b.x - 18, b.y + 4); ctx.lineTo(b.x + b.w / 2, b.y - 58); ctx.lineTo(b.x + b.w + 18, b.y + 4); ctx.closePath();
         ctx.fill(); ctx.stroke();
-
         [[b.x + 24, b.y + 34], [b.x + b.w - 64, b.y + 34]].forEach(([wx, wy]) => {
-          ctx.fillStyle = state.isNight ? "#fde047" : "#bae6fd";
-          ctx.fillRect(wx, wy, 40, 36);
-          ctx.strokeRect(wx, wy, 40, 36);
-          ctx.beginPath();
-          ctx.moveTo(wx + 20, wy); ctx.lineTo(wx + 20, wy + 36);
-          ctx.moveTo(wx, wy + 18); ctx.lineTo(wx + 40, wy + 18);
-          ctx.stroke();
+          ctx.fillStyle = state.isNight ? "#fde047" : "#bae6fd"; ctx.fillRect(wx, wy, 40, 36); ctx.strokeRect(wx, wy, 40, 36);
+          ctx.beginPath(); ctx.moveTo(wx + 20, wy); ctx.lineTo(wx + 20, wy + 36); ctx.moveTo(wx, wy + 18); ctx.lineTo(wx + 40, wy + 18); ctx.stroke();
         });
       }
 
-      ctx.fillStyle = "#64748b";
-      ctx.fillRect(b.doorX - 24, b.doorY - 4, 48, 8);
-      ctx.fillStyle = "#78350f";
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 2.2;
-      ctx.fillRect(b.doorX - 18, b.doorY - 42, 36, 38);
-      ctx.strokeRect(b.doorX - 18, b.doorY - 42, 36, 38);
-      ctx.fillStyle = "#facc15";
-      ctx.beginPath();
-      ctx.arc(b.doorX + 12, b.doorY - 21, 3, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = "#64748b"; ctx.fillRect(b.doorX - 24, b.doorY - 4, 48, 8);
+      ctx.fillStyle = "#78350f"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2.2;
+      ctx.fillRect(b.doorX - 18, b.doorY - 42, 36, 38); ctx.strokeRect(b.doorX - 18, b.doorY - 42, 36, 38);
+      ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(b.doorX + 12, b.doorY - 21, 3, 0, Math.PI * 2); ctx.fill();
 
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 12px sans-serif";
-      ctx.textAlign = "center";
-      const prefix = b.type === "costume" ? "👗" : "🏠";
-      ctx.fillText(`${prefix} ${b.name}`, b.doorX, b.doorY + 22);
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(`${b.type === "costume" ? "👗" : "🏠"} ${b.name}`, b.doorX, b.doorY + 22);
       ctx.restore();
     }
 
     function drawLakeBridge() {
       ctx.save();
-      const bx = LAKE_BRIDGE.x;
-      const by = LAKE_BRIDGE.y;
-      const bw = LAKE_BRIDGE.w;
-      const bh = LAKE_BRIDGE.h;
-
-      ctx.fillStyle = "rgba(2, 12, 27, 0.45)";
-      ctx.fillRect(bx, by + 10, bw, bh);
-
-      ctx.fillStyle = "#b45309";
-      ctx.strokeStyle = "#451a03";
-      ctx.lineWidth = 2.5;
-      ctx.fillRect(bx, by, bw, bh);
-      ctx.strokeRect(bx, by, bw, bh);
-
-      ctx.strokeStyle = "#78350f";
-      ctx.lineWidth = 1.6;
+      const bx = LAKE_BRIDGE.x, by = LAKE_BRIDGE.y, bw = LAKE_BRIDGE.w, bh = LAKE_BRIDGE.h;
+      ctx.fillStyle = "rgba(2, 12, 27, 0.45)"; ctx.fillRect(bx, by + 10, bw, bh);
+      ctx.fillStyle = "#b45309"; ctx.strokeStyle = "#451a03"; ctx.lineWidth = 2.5;
+      ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
+      ctx.strokeStyle = "#78350f"; ctx.lineWidth = 1.6;
       for (let px = bx + 18; px < bx + bw - 8; px += 18) {
-        ctx.beginPath();
-        ctx.moveTo(px, by + 2);
-        ctx.lineTo(px, by + bh - 2);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(px, by + 2); ctx.lineTo(px, by + bh - 2); ctx.stroke();
       }
-
-      ctx.fillStyle = "#d97706";
-      ctx.fillRect(bx, by + 2, bw, 6);
-      ctx.fillRect(bx, by + bh - 8, bw, 6);
-
-      ctx.fillStyle = "#fef08a";
-      ctx.font = "bold 11px sans-serif";
-      ctx.textAlign = "center";
+      ctx.fillStyle = "#d97706"; ctx.fillRect(bx, by + 2, bw, 6); ctx.fillRect(bx, by + bh - 8, bw, 6);
+      ctx.fillStyle = "#fef08a"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
       ctx.fillText("🌉 Jembatan Danau (W-02)", bx + bw / 2 - 30, by - 7);
       ctx.restore();
     }
 
     function drawStreetLamp(lamp) {
       ctx.save();
-      ctx.fillStyle = "#475569";
-      ctx.fillRect(lamp.x - 2.5, lamp.y - 26, 5, 26);
+      ctx.fillStyle = "#475569"; ctx.fillRect(lamp.x - 2.5, lamp.y - 26, 5, 26);
       ctx.fillStyle = state.isNight ? "#fef08a" : "#cbd5e1";
-      ctx.beginPath();
-      ctx.arc(lamp.x, lamp.y - 28, 4.5, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(lamp.x, lamp.y - 28, 4.5, 0, Math.PI * 2); ctx.fill();
       if (state.isNight) {
         const g = ctx.createRadialGradient(lamp.x, lamp.y - 28, 2, lamp.x, lamp.y - 28, 72);
-        g.addColorStop(0, "rgba(254, 240, 138, 0.45)");
-        g.addColorStop(1, "rgba(254, 240, 138, 0)");
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(lamp.x, lamp.y - 28, 72, 0, Math.PI * 2);
-        ctx.fill();
+        g.addColorStop(0, "rgba(254, 240, 138, 0.45)"); g.addColorStop(1, "rgba(254, 240, 138, 0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(lamp.x, lamp.y - 28, 72, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
     }
@@ -2676,92 +3072,34 @@
       const bob = -Math.abs(Math.sin(pred.stepPhase)) * 4;
       ctx.save();
       ctx.translate(pred.x, pred.y + bob);
-
-      ctx.fillStyle = "rgba(0,0,0,0.38)";
-      ctx.beginPath();
-      ctx.ellipse(0, 18 - bob, 24, 8, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.scale(pred.facing, 1);
-      ctx.lineWidth = 2.4;
-      ctx.strokeStyle = "#090d16";
+      ctx.fillStyle = "rgba(0,0,0,0.38)"; ctx.beginPath(); ctx.ellipse(0, 18 - bob, 24, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.scale(pred.facing, 1); ctx.lineWidth = 2.4; ctx.strokeStyle = "#090d16";
 
       if (pred.kind === "tiger") {
-        ctx.fillStyle = "#c2410c";
-        ctx.fillRect(-16, 4 + stride * 0.5, 7, 13);
-        ctx.fillRect(9, 4 - stride * 0.5, 7, 13);
-        ctx.fillStyle = "#f97316";
-        ctx.beginPath();
-        ctx.roundRect(-20, -14, 40, 22, 10);
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#1e293b";
-        ctx.fillRect(-10, -13, 4, 20);
-        ctx.fillRect(0, -13, 4, 20);
-        ctx.fillRect(10, -13, 4, 20);
-        ctx.beginPath();
-        ctx.moveTo(-20, -6); ctx.quadraticCurveTo(-32, -16 + stride, -34, -4);
-        ctx.stroke();
-        ctx.fillStyle = "#fb923c";
-        ctx.beginPath();
-        ctx.arc(18, -10, 12, 0, Math.PI * 2);
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#facc15";
-        ctx.beginPath();
-        ctx.arc(22, -12, 2.5, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillStyle = "#c2410c"; ctx.fillRect(-16, 4 + stride * 0.5, 7, 13); ctx.fillRect(9, 4 - stride * 0.5, 7, 13);
+        ctx.fillStyle = "#f97316"; ctx.beginPath(); ctx.roundRect(-20, -14, 40, 22, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#1e293b"; ctx.fillRect(-10, -13, 4, 20); ctx.fillRect(0, -13, 4, 20); ctx.fillRect(10, -13, 4, 20);
+        ctx.beginPath(); ctx.moveTo(-20, -6); ctx.quadraticCurveTo(-32, -16 + stride, -34, -4); ctx.stroke();
+        ctx.fillStyle = "#fb923c"; ctx.beginPath(); ctx.arc(18, -10, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(22, -12, 2.5, 0, Math.PI * 2); ctx.fill();
       } else if (pred.kind === "elephant") {
-        ctx.fillStyle = "#475569";
-        ctx.fillRect(-17, 4 + stride * 0.4, 8, 14);
-        ctx.fillRect(9, 4 - stride * 0.4, 8, 14);
-        ctx.fillStyle = "#64748b";
-        ctx.beginPath();
-        ctx.roundRect(-23, -20, 44, 28, 12);
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#475569";
-        ctx.beginPath();
-        ctx.ellipse(6, -12, 9, 13, 0.2, 0, Math.PI * 2);
-        ctx.fill(); ctx.stroke();
-        ctx.beginPath();
-        ctx.roundRect(18, -14, 15, 22, 6);
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#fef9c3";
-        ctx.fillRect(22, 2, 10, 4);
+        ctx.fillStyle = "#475569"; ctx.fillRect(-17, 4 + stride * 0.4, 8, 14); ctx.fillRect(9, 4 - stride * 0.4, 8, 14);
+        ctx.fillStyle = "#64748b"; ctx.beginPath(); ctx.roundRect(-23, -20, 44, 28, 12); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#475569"; ctx.beginPath(); ctx.ellipse(6, -12, 9, 13, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(18, -14, 15, 22, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#fef9c3"; ctx.fillRect(22, 2, 10, 4);
       } else {
-        ctx.fillStyle = "#15803d";
-        ctx.fillRect(-12, 5 + stride * 0.6, 8, 13);
-        ctx.fillRect(4, 5 - stride * 0.6, 8, 13);
-        ctx.beginPath();
-        ctx.moveTo(-16, -8);
-        ctx.lineTo(-38, -22 + stride * 0.5);
-        ctx.lineTo(-14, 6);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#16a34a";
-        ctx.beginPath();
-        ctx.roundRect(-16, -24, 30, 32, 10);
-        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#15803d"; ctx.fillRect(-12, 5 + stride * 0.6, 8, 13); ctx.fillRect(4, 5 - stride * 0.6, 8, 13);
+        ctx.beginPath(); ctx.moveTo(-16, -8); ctx.lineTo(-38, -22 + stride * 0.5); ctx.lineTo(-14, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#16a34a"; ctx.beginPath(); ctx.roundRect(-16, -24, 30, 32, 10); ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#f59e0b";
-        ctx.beginPath();
-        ctx.moveTo(-14, -22); ctx.lineTo(-20, -32); ctx.lineTo(-8, -24);
-        ctx.moveTo(-4, -24); ctx.lineTo(-10, -34); ctx.lineTo(2, -24);
-        ctx.fill();
-        ctx.fillStyle = "#16a34a";
-        ctx.beginPath();
-        ctx.roundRect(4, -30, 24, 15, 6);
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#ef4444";
-        ctx.beginPath();
-        ctx.arc(16, -25, 2.6, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-14, -22); ctx.lineTo(-20, -32); ctx.lineTo(-8, -24); ctx.moveTo(-4, -24); ctx.lineTo(-10, -34); ctx.lineTo(2, -24); ctx.fill();
+        ctx.fillStyle = "#16a34a"; ctx.beginPath(); ctx.roundRect(4, -30, 24, 15, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(16, -25, 2.6, 0, Math.PI * 2); ctx.fill();
       }
-
       ctx.restore();
-
-      ctx.save();
-      ctx.font = "bold 11px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#fca5a5";
-      ctx.fillText(pred.label, pred.x, pred.y - 38 + bob);
-      ctx.restore();
+      ctx.save(); ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#fca5a5";
+      ctx.fillText(pred.label, pred.x, pred.y - 38 + bob); ctx.restore();
     }
 
     function drawQuestionSpot(sp, nowMs) {
@@ -2771,41 +3109,31 @@
 
       ctx.save();
       ctx.translate(sp.x, sp.y);
-
-      ctx.beginPath();
-      ctx.arc(0, 0, sp.reach, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.arc(0, 0, sp.reach, 0, Math.PI * 2);
       ctx.fillStyle = isNear ? "rgba(250, 204, 21, 0.22)" : "rgba(250, 204, 21, 0.07)";
       ctx.fill();
       ctx.setLineDash([6, 6]);
       ctx.strokeStyle = isNear ? "#fde047" : "rgba(254, 240, 138, 0.45)";
       ctx.lineWidth = isNear ? 2.5 : 1.5;
-      ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.stroke(); ctx.setLineDash([]);
 
       ctx.translate(0, pulse * 0.5);
-      ctx.beginPath();
-      ctx.arc(0, 0, sp.r * 0.65, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.arc(0, 0, sp.r * 0.65, 0, Math.PI * 2);
       ctx.fillStyle = isNear ? "#f59e0b" : "#fef08a";
-      ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = "#0f172a";
-      ctx.stroke();
+      ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = "#0f172a"; ctx.stroke();
 
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "900 22px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#0f172a"; ctx.font = "900 22px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText("?", 0, 1);
 
-      ctx.textBaseline = "alphabetic";
-      ctx.font = "bold 11px sans-serif";
-      ctx.fillStyle = "#ffffff";
+      ctx.textBaseline = "alphabetic"; ctx.font = "bold 11px sans-serif"; ctx.fillStyle = "#ffffff";
       ctx.fillText(isNear ? `${sp.label} (Klik Soal!)` : sp.label, 0, -sp.r - 8);
       ctx.restore();
     }
 
-    function drawCharacter(x, y, skinId, label, phase, isMoving, facing, isTeacher, micDistance, gender = "male", micActive = false) {
+    function drawCharacter(x, y, skinId, label, phase, isMoving, facing, isTeacher, micDistance, gender = "male", micActive = false, customColor = null, emoticon = "smile") {
       const s = SKINS.find(item => item.id === skinId) || SKINS[0];
+      const useCustom = skinId === "sd_standard" && customColor;
+      const shirtColor = useCustom ? customColor : s.shirt;
       const dir = facing === -1 ? -1 : 1;
       const isMuslimah = !isTeacher && gender === "female";
       const swing = isMoving ? Math.sin(phase) * 6 : 0;
@@ -2815,91 +3143,48 @@
       ctx.translate(x, y);
 
       if (isTeacher) {
-        ctx.beginPath();
-        ctx.arc(0, 0, 175, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(56, 189, 248, 0.12)";
-        ctx.fill();
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.5)";
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 175, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(56, 189, 248, 0.12)"; ctx.fill();
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.5)"; ctx.lineWidth = 2; ctx.stroke();
       }
 
       if (micActive) {
-        ctx.beginPath();
-        ctx.arc(0, 0, 28 + Math.sin(phase * 2) * 3, 0, Math.PI * 2);
-        ctx.strokeStyle = "rgba(74, 222, 128, 0.75)";
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 28 + Math.sin(phase * 2) * 3, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(74, 222, 128, 0.75)"; ctx.lineWidth = 2; ctx.stroke();
       }
 
       ctx.fillStyle = "rgba(0,0,0,0.34)";
-      ctx.beginPath();
-      ctx.ellipse(0, 19, 15, 5.5, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, 19, 15, 5.5, 0, 0, Math.PI * 2); ctx.fill();
 
-      ctx.translate(0, bob);
-      ctx.lineWidth = 2.2;
-      ctx.strokeStyle = "#0f172a";
+      ctx.translate(0, bob); ctx.lineWidth = 2.2; ctx.strokeStyle = "#0f172a";
 
-      const leftLegY = 8 + swing * 0.5;
-      const rightLegY = 8 - swing * 0.5;
-
+      const leftLegY = 8 + swing * 0.5, rightLegY = 8 - swing * 0.5;
       if (!isMuslimah) {
         ctx.fillStyle = s.bottomMale;
-        ctx.fillRect(-8.5, leftLegY, 6.5, 8);
-        ctx.strokeRect(-8.5, leftLegY, 6.5, 8);
-        ctx.fillRect(2, rightLegY, 6.5, 8);
-        ctx.strokeRect(2, rightLegY, 6.5, 8);
+        ctx.fillRect(-8.5, leftLegY, 6.5, 8); ctx.strokeRect(-8.5, leftLegY, 6.5, 8);
+        ctx.fillRect(2, rightLegY, 6.5, 8); ctx.strokeRect(2, rightLegY, 6.5, 8);
       }
 
       ctx.fillStyle = "#1e293b";
-      ctx.beginPath();
-      ctx.roundRect(-9.5, leftLegY + 6, 8, 5, 2);
-      ctx.fill(); ctx.stroke();
-      ctx.beginPath();
-      ctx.roundRect(1.5, rightLegY + 6, 8, 5, 2);
-      ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(-9.5, leftLegY + 6, 8, 5, 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(1.5, rightLegY + 6, 8, 5, 2); ctx.fill(); ctx.stroke();
 
       const armSwing = -swing * 0.65;
-      ctx.fillStyle = s.shirt;
-      ctx.beginPath();
-      ctx.roundRect(-14.5, -5 + armSwing * 0.4, 5.5, 12, 2.5);
-      ctx.fill(); ctx.stroke();
-      ctx.beginPath();
-      ctx.roundRect(9, -5 - armSwing * 0.4, 5.5, 12, 2.5);
-      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = shirtColor;
+      ctx.beginPath(); ctx.roundRect(-14.5, -5 + armSwing * 0.4, 5.5, 12, 2.5); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(9, -5 - armSwing * 0.4, 5.5, 12, 2.5); ctx.fill(); ctx.stroke();
 
       ctx.fillStyle = "#fed7aa";
-      ctx.beginPath();
-      ctx.arc(-11.75, 7.5 + armSwing * 0.4, 3, 0, Math.PI * 2);
-      ctx.arc(11.75, 7.5 - armSwing * 0.4, 3, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(-11.75, 7.5 + armSwing * 0.4, 3, 0, Math.PI * 2); ctx.arc(11.75, 7.5 - armSwing * 0.4, 3, 0, Math.PI * 2); ctx.fill();
 
       if (isMuslimah) {
-        ctx.fillStyle = s.shirt;
-        ctx.beginPath();
-        ctx.moveTo(-9, -7);
-        ctx.lineTo(9, -7);
-        ctx.lineTo(13, 14);
-        ctx.lineTo(-13, 14);
-        ctx.closePath();
+        ctx.fillStyle = shirtColor;
+        ctx.beginPath(); ctx.moveTo(-9, -7); ctx.lineTo(9, -7); ctx.lineTo(13, 14); ctx.lineTo(-13, 14); ctx.closePath();
         ctx.fill(); ctx.stroke();
-
-        ctx.fillStyle = s.bottomFemale;
-        ctx.fillRect(-11.5, 8, 23, 5);
+        ctx.fillStyle = s.bottomFemale; ctx.fillRect(-11.5, 8, 23, 5);
       } else {
-        ctx.fillStyle = s.shirt;
-        ctx.beginPath();
-        ctx.roundRect(-9.5, -7, 19, 16, 4);
-        ctx.fill(); ctx.stroke();
-
-        if (!isTeacher && skinId === "sd_standard") {
-          ctx.fillStyle = s.accent;
-          ctx.beginPath();
-          ctx.moveTo(-2, -6); ctx.lineTo(2, -6); ctx.lineTo(3, 3); ctx.lineTo(0, 6); ctx.lineTo(-3, 3);
-          ctx.closePath();
-          ctx.fill();
-        }
+        ctx.fillStyle = shirtColor;
+        ctx.beginPath(); ctx.roundRect(-9.5, -7, 19, 16, 4); ctx.fill(); ctx.stroke();
       }
 
       ctx.save();
@@ -2907,58 +3192,46 @@
 
       if (isMuslimah) {
         ctx.fillStyle = s.hijab;
-        ctx.beginPath();
-        ctx.arc(0, -17, 12.5, Math.PI * 0.85, Math.PI * 2.15);
-        ctx.lineTo(12, -5);
-        ctx.lineTo(-12, -5);
-        ctx.closePath();
+        ctx.beginPath(); ctx.arc(0, -17, 12.5, Math.PI * 0.85, Math.PI * 2.15); ctx.lineTo(12, -5); ctx.lineTo(-12, -5); ctx.closePath();
         ctx.fill(); ctx.stroke();
-
-        ctx.fillStyle = "#fed7aa";
-        ctx.beginPath();
-        ctx.arc(1.5, -16.5, 8.8, 0, Math.PI * 2);
-        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#fed7aa"; ctx.beginPath(); ctx.arc(1.5, -16.5, 8.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       } else {
-        ctx.fillStyle = "#fed7aa";
-        ctx.beginPath();
-        ctx.arc(0, -17, 10.5, 0, Math.PI * 2);
-        ctx.fill(); ctx.stroke();
-
+        ctx.fillStyle = "#fed7aa"; ctx.beginPath(); ctx.arc(0, -17, 10.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.fillStyle = s.hair;
-        ctx.beginPath();
-        ctx.arc(0, -18.5, 11, Math.PI * 0.95, Math.PI * 2.05);
-        ctx.lineTo(9, -18);
-        ctx.lineTo(-9, -18);
-        ctx.closePath();
+        ctx.beginPath(); ctx.arc(0, -18.5, 11, Math.PI * 0.95, Math.PI * 2.05); ctx.lineTo(9, -18); ctx.lineTo(-9, -18); ctx.closePath();
         ctx.fill(); ctx.stroke();
-
         if (isTeacher) {
-          ctx.fillStyle = "#0f172a";
-          ctx.beginPath();
-          ctx.roundRect(-8.5, -29, 17, 6, 3);
-          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#0f172a"; ctx.beginPath(); ctx.roundRect(-8.5, -29, 17, 6, 3); ctx.fill(); ctx.stroke();
         }
       }
 
-      ctx.fillStyle = "#0f172a";
-      ctx.beginPath();
-      ctx.arc(2.5, -16.5, 1.7, 0, Math.PI * 2);
-      ctx.arc(7.5, -16.5, 1.7, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = "#7c2d12";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(5, -13.5, 2.5, 0.15 * Math.PI, 0.85 * Math.PI);
-      ctx.stroke();
+      if (emoticon === "cool") {
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(0.5, -18.5, 9.5, 4);
+        ctx.strokeStyle = "#7c2d12"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(2.5, -12.5); ctx.lineTo(7.5, -12.5); ctx.stroke();
+      } else if (emoticon === "surprised") {
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath(); ctx.arc(2.5, -16.5, 1.7, 0, Math.PI * 2); ctx.arc(7.5, -16.5, 1.7, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(5, -13, 2.3, 0, Math.PI * 2); ctx.stroke();
+      } else if (emoticon === "happy") {
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath(); ctx.arc(2.5, -16.5, 1.7, 0, Math.PI * 2); ctx.arc(7.5, -16.5, 1.7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath(); ctx.arc(5, -13.5, 3.2, 0, Math.PI); ctx.fill();
+      } else {
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath(); ctx.arc(2.5, -16.5, 1.7, 0, Math.PI * 2); ctx.arc(7.5, -16.5, 1.7, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#7c2d12"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(5, -13.5, 2.5, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      }
 
       ctx.restore();
       ctx.restore();
 
       ctx.save();
       ctx.translate(x, y + bob);
-      ctx.font = "bold 12px sans-serif";
-      ctx.textAlign = "center";
+      ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
       ctx.fillStyle = isTeacher ? "#38bdf8" : "#ffffff";
       ctx.fillText(label, 0, -34);
 
@@ -2978,417 +3251,184 @@
 
     function drawMosque(m) {
       ctx.save();
-      ctx.fillStyle = "#e2e8f0";
-      ctx.fillRect(m.x - 24, m.y - 20, m.w + 48, m.h + 55);
-      ctx.strokeStyle = "#f59e0b";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(m.x - 24, m.y - 20, m.w + 48, m.h + 55);
+      ctx.fillStyle = "#e2e8f0"; ctx.fillRect(m.x - 24, m.y - 20, m.w + 48, m.h + 55);
+      ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 3; ctx.strokeRect(m.x - 24, m.y - 20, m.w + 48, m.h + 55);
 
-      ctx.fillStyle = m.wallColor;
-      ctx.fillRect(m.x, m.y, m.w, m.h);
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(m.x, m.y, m.w, m.h);
+      ctx.fillStyle = m.wallColor; ctx.fillRect(m.x, m.y, m.w, m.h);
+      ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2.5; ctx.strokeRect(m.x, m.y, m.w, m.h);
 
       [m.x - 16, m.x + m.w - 14].forEach(mx => {
-        ctx.fillStyle = "#f8fafc";
-        ctx.fillRect(mx, m.y - 75, 30, m.h + 75);
-        ctx.strokeRect(mx, m.y - 75, 30, m.h + 75);
-        ctx.fillStyle = m.domeColor;
-        ctx.beginPath();
-        ctx.arc(mx + 15, m.y - 75, 16, Math.PI, 0);
-        ctx.fill();
+        ctx.fillStyle = "#f8fafc"; ctx.fillRect(mx, m.y - 75, 30, m.h + 75); ctx.strokeRect(mx, m.y - 75, 30, m.h + 75);
+        ctx.fillStyle = m.domeColor; ctx.beginPath(); ctx.arc(mx + 15, m.y - 75, 16, Math.PI, 0); ctx.fill();
       });
 
-      ctx.fillStyle = m.domeColor;
-      ctx.beginPath();
-      ctx.arc(m.x + m.w / 2, m.y, 78, Math.PI, 0);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "#facc15";
-      ctx.beginPath();
-      ctx.arc(m.x + m.w / 2, m.y - 92, 12, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = m.domeColor; ctx.beginPath(); ctx.arc(m.x + m.w / 2, m.y, 78, Math.PI, 0); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(m.x + m.w / 2, m.y - 92, 12, 0, Math.PI * 2); ctx.fill();
 
       ctx.fillStyle = "#78350f";
-      ctx.beginPath();
-      ctx.arc(m.doorX, m.doorY - 24, 22, Math.PI, 0);
-      ctx.lineTo(m.doorX + 22, m.doorY);
-      ctx.lineTo(m.doorX - 22, m.doorY);
-      ctx.closePath();
+      ctx.beginPath(); ctx.arc(m.doorX, m.doorY - 24, 22, Math.PI, 0); ctx.lineTo(m.doorX + 22, m.doorY); ctx.lineTo(m.doorX - 22, m.doorY); ctx.closePath();
       ctx.fill();
 
-      [
-        [m.x - 18, m.doorY + 18],
-        [m.x + m.w + 18, m.doorY + 18],
-        [m.doorX - 55, m.doorY + 10],
-        [m.doorX + 55, m.doorY + 10]
-      ].forEach(([lx, ly]) => {
-        ctx.fillStyle = "#1e293b";
-        ctx.fillRect(lx - 2, ly - 18, 4, 18);
-        ctx.fillStyle = state.isNight ? "rgba(253, 224, 71, 0.35)" : "rgba(253, 224, 71, 0.2)";
-        ctx.beginPath();
-        ctx.arc(lx, ly - 20, state.isNight ? 48 : 22, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#fef08a";
-        ctx.beginPath();
-        ctx.arc(lx, ly - 20, 4, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "bold 13px sans-serif";
-      ctx.textAlign = "center";
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
       ctx.fillText(`🕌 ${m.name}`, m.doorX, m.doorY + 32);
       ctx.restore();
     }
 
     function drawShark(s) {
-      ctx.save();
-      ctx.translate(s.x, s.y);
+      ctx.save(); ctx.translate(s.x, s.y);
       if (s.vx < 0) ctx.scale(-1, 1);
-      ctx.fillStyle = "#334155";
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 38, 15, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(-4, -14); ctx.lineTo(6, -32); ctx.lineTo(14, -13);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(-36, 0); ctx.lineTo(-54, -16); ctx.lineTo(-48, 0); ctx.lineTo(-54, 16);
-      ctx.closePath(); ctx.fill();
-
-      ctx.fillStyle = "#ef4444";
-      ctx.beginPath();
-      ctx.arc(24, -4, 3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(22, 3, 12, 4);
+      ctx.fillStyle = "#334155"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(0, 0, 38, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-4, -14); ctx.lineTo(6, -32); ctx.lineTo(14, -13); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-36, 0); ctx.lineTo(-54, -16); ctx.lineTo(-48, 0); ctx.lineTo(-54, 16); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(24, -4, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(22, 3, 12, 4);
       ctx.restore();
     }
 
     function drawCrocodile(c) {
-      ctx.save();
-      ctx.translate(c.x, c.y);
-      ctx.rotate(c.angle);
-      ctx.fillStyle = "#14532d";
-      ctx.strokeStyle = "#052e16";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 36, 13, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
+      ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.angle);
+      ctx.fillStyle = "#14532d"; ctx.strokeStyle = "#052e16"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(0, 0, 36, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.fillRect(26, -7, 22, 14);
-      ctx.fillStyle = "#facc15";
-      ctx.beginPath();
-      ctx.arc(22, -5, 2.5, 0, Math.PI * 2);
-      ctx.arc(22, 5, 2.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#166534";
-      ctx.beginPath();
-      ctx.moveTo(-34, -8); ctx.lineTo(-58, 0); ctx.lineTo(-34, 8);
-      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(22, -5, 2.5, 0, Math.PI * 2); ctx.arc(22, 5, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#166534"; ctx.beginPath(); ctx.moveTo(-34, -8); ctx.lineTo(-58, 0); ctx.lineTo(-34, 8); ctx.closePath(); ctx.fill();
       ctx.restore();
     }
 
     function drawPocong(p) {
       const hop = Math.abs(Math.sin(p.hopPhase)) * 18;
-      ctx.save();
-      ctx.translate(p.x, p.y - hop);
-      ctx.fillStyle = "rgba(168, 85, 247, 0.24)";
-      ctx.beginPath();
-      ctx.arc(0, 0, 36, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#f8fafc";
-      ctx.strokeStyle = "#1e293b";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(0, -34);
-      ctx.quadraticCurveTo(-12, -46, -6, -50);
-      ctx.quadraticCurveTo(0, -46, 6, -50);
-      ctx.quadraticCurveTo(12, -46, 0, -34);
-      ctx.fill(); ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(-12, -16);
-      ctx.quadraticCurveTo(-18, 2, -12, 22);
-      ctx.lineTo(-15, 32);
-      ctx.quadraticCurveTo(0, 36, 15, 32);
-      ctx.lineTo(12, 22);
-      ctx.quadraticCurveTo(18, 2, 12, -16);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(0, -24, 13, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-
-      ctx.fillStyle = "#090d16";
-      ctx.beginPath();
-      ctx.ellipse(0, -24, 8, 10, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#facc15";
-      ctx.beginPath();
-      ctx.arc(-3.5, -25, 2.3, Math.PI, 0);
-      ctx.arc(3.5, -25, 2.3, Math.PI, 0);
-      ctx.fill();
+      ctx.save(); ctx.translate(p.x, p.y - hop);
+      ctx.fillStyle = "rgba(168, 85, 247, 0.24)"; ctx.beginPath(); ctx.arc(0, 0, 36, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, -34); ctx.quadraticCurveTo(-12, -46, -6, -50); ctx.quadraticCurveTo(0, -46, 6, -50); ctx.quadraticCurveTo(12, -46, 0, -34); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-12, -16); ctx.quadraticCurveTo(-18, 2, -12, 22); ctx.lineTo(-15, 32); ctx.quadraticCurveTo(0, 36, 15, 32); ctx.lineTo(12, 22); ctx.quadraticCurveTo(18, 2, 12, -16); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, -24, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#090d16"; ctx.beginPath(); ctx.ellipse(0, -24, 8, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(-3.5, -25, 2.3, Math.PI, 0); ctx.arc(3.5, -25, 2.3, Math.PI, 0); ctx.fill();
       ctx.restore();
     }
 
     function drawInterior() {
       const b = BUILDINGS.find(item => item.id === state.insideBuilding);
-      const nowMs = performance.now();
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      const ox = canvas.width / 2 - 400;
-      const oy = canvas.height / 2 - 300;
-      ctx.save();
-      ctx.translate(ox, oy);
+      const ox = canvas.width / 2 - 400, oy = canvas.height / 2 - 300;
+      ctx.save(); ctx.translate(ox, oy);
 
-      const isMosque = b?.type === "mosque";
-      const isCostume = b?.type === "costume";
+      const isMosque = b?.type === "mosque", isCostume = b?.type === "costume";
       ctx.fillStyle = isMosque ? "#065f46" : (isCostume ? "#4c0519" : "#78350f");
       ctx.fillRect(100, 100, 600, 420);
-      ctx.strokeStyle = "#f59e0b";
-      ctx.lineWidth = 6;
-      ctx.strokeRect(100, 100, 600, 420);
+      ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 6; ctx.strokeRect(100, 100, 600, 420);
 
       if (isMosque) {
-        ctx.fillStyle = "#facc15";
-        ctx.beginPath();
-        ctx.arc(400, 100, 55, 0, Math.PI);
-        ctx.fill();
-
+        ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(400, 100, 55, 0, Math.PI); ctx.fill();
         ctx.fillStyle = "#047857";
         for (let sy = 190; sy <= 390; sy += 65) {
-          ctx.fillRect(140, sy, 520, 45);
-          ctx.strokeStyle = "#fde047";
-          ctx.lineWidth = 1.5;
-          ctx.strokeRect(140, sy, 520, 45);
+          ctx.fillRect(140, sy, 520, 45); ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.5; ctx.strokeRect(140, sy, 520, 45);
         }
       } else if (isCostume) {
-        ctx.fillStyle = "#be185d";
-        ctx.fillRect(320, 190, 160, 90);
-        ctx.strokeStyle = "#fde047";
-        ctx.lineWidth = 3;
-        ctx.strokeRect(320, 190, 160, 90);
-        ctx.fillStyle = "#fff";
-        ctx.font = "bold 14px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("👗 LEMARI & KASIR TOKO BAJU", 400, 228);
-        ctx.font = "12px sans-serif";
-        ctx.fillText("(Tekan Interaksi untuk Beli/Ganti)", 400, 252);
+        ctx.fillStyle = "#be185d"; ctx.fillRect(300, 185, 200, 95); ctx.strokeStyle = "#fde047"; ctx.lineWidth = 3; ctx.strokeRect(300, 185, 200, 95);
+        ctx.fillStyle = "#fff"; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("👗 RUANG KOSTUM (ANIME / PAHLAWAN / AVENGER)", 400, 224);
+        ctx.font = "12px sans-serif"; ctx.fillText("(Tekan Interaksi untuk Tukar Poin/Koin)", 400, 250);
       } else {
-        ctx.fillStyle = "#1e293b";
-        ctx.fillRect(280, 135, 240, 24);
-        ctx.strokeStyle = "#f59e0b";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(280, 135, 240, 24);
-        ctx.fillStyle = "#fef08a";
-        ctx.font = "bold 11px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("📚 RUANG BELAJAR DALAM RUMAH", 400, 151);
-
-        ctx.fillStyle = "#92400e";
-        ctx.fillRect(220, 315, 110, 38);
-        ctx.fillRect(470, 315, 110, 38);
+        ctx.fillStyle = "#1e293b"; ctx.fillRect(280, 135, 240, 24); ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 2; ctx.strokeRect(280, 135, 240, 24);
+        ctx.fillStyle = "#fef08a"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.fillText("📚 RUANG BELAJAR DALAM RUMAH", 400, 151);
+        ctx.fillStyle = "#92400e"; ctx.fillRect(220, 315, 110, 38); ctx.fillRect(470, 315, 110, 38);
       }
 
-      QUESTION_SPOTS.filter(sp => sp.indoor === state.insideBuilding).forEach(sp => drawQuestionSpot(sp, nowMs));
+      QUESTION_SPOTS.filter(sp => sp.indoor === state.insideBuilding).forEach(sp => drawQuestionSpot(sp, performance.now()));
 
-      ctx.fillStyle = "#22c55e";
-      ctx.fillRect(355, 505, 90, 18);
-      ctx.fillStyle = "#fff";
-      ctx.font = "bold 12px sans-serif";
-      ctx.textAlign = "center";
+      ctx.fillStyle = "#22c55e"; ctx.fillRect(355, 505, 90, 18);
+      ctx.fillStyle = "#fff"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
       ctx.fillText(`🛡️ ${b ? b.name : "Ruangan"} (Aman dari Malam)`, 400, 122);
       ctx.fillText("PINTU KELUAR (Tekan Interaksi)", 400, 495);
 
-      drawCharacter(player.x, player.y, state.skin, state.name, player.walkPhase, player.moving, player.facing, state.role === "teacher", null, state.gender, state.micOn);
+      drawCharacter(player.x, player.y, state.skin, state.name, player.walkPhase, player.moving, player.facing, state.role === "teacher", null, state.gender, state.micOn, state.customColor, state.emoticon);
       ctx.restore();
       drawMinimap();
     }
 
     function render() {
-      if (state.insideBuilding) {
-        drawInterior();
-        return;
-      }
+      if (state.insideBuilding) { drawInterior(); return; }
 
-      const zoom = CAMERA_ZOOM;
-      const viewW = canvas.width / zoom;
-      const viewH = canvas.height / zoom;
-      const camX = player.x - viewW / 2;
-      const camY = player.y - viewH / 2;
+      const zoom = CAMERA_ZOOM, viewW = canvas.width / zoom, viewH = canvas.height / zoom;
+      const camX = player.x - viewW / 2, camY = player.y - viewH / 2;
       const nowMs = performance.now();
 
-      ctx.save();
-      ctx.scale(zoom, zoom);
-      ctx.translate(-camX, -camY);
+      ctx.save(); ctx.scale(zoom, zoom); ctx.translate(-camX, -camY);
 
-      ctx.fillStyle = "#15803d";
-      ctx.fillRect(0, 0, SEA_X, WORLD_H);
+      ctx.fillStyle = "#15803d"; ctx.fillRect(0, 0, SEA_X, WORLD_H);
 
       grassTufts.forEach(gt => {
         const sway = Math.sin(nowMs * 0.0025 + gt.swaySeed) * 2.2;
-        ctx.strokeStyle = gt.tint;
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = gt.tint; ctx.lineWidth = 2;
         for (let b = 0; b < gt.blades; b++) {
           const ox = (b - 1) * 5;
-          ctx.beginPath();
-          ctx.moveTo(gt.x + ox, gt.y + 4);
-          ctx.lineTo(gt.x + ox + (b - 1) * 2.5 + sway, gt.y - 5);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(gt.x + ox, gt.y + 4); ctx.lineTo(gt.x + ox + (b - 1) * 2.5 + sway, gt.y - 5); ctx.stroke();
         }
       });
 
       MOUNTAINS.forEach(drawMountain);
 
-      ctx.beginPath();
-      ctx.arc(SPAWN_POINT.x, SPAWN_POINT.y, 44, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(16, 185, 129, 0.22)";
-      ctx.fill();
-      ctx.strokeStyle = "#34d399";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.fillStyle = "#a7f3d0";
-      ctx.font = "bold 11px sans-serif";
-      ctx.textAlign = "center";
+      ctx.beginPath(); ctx.arc(SPAWN_POINT.x, SPAWN_POINT.y, 44, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(16, 185, 129, 0.22)"; ctx.fill(); ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = "#a7f3d0"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
       ctx.fillText("📍 Titik Spawn", SPAWN_POINT.x, SPAWN_POINT.y + 56);
 
-      ctx.fillStyle = "#0284c7";
-      ctx.fillRect(SEA_X, 0, WORLD_W - SEA_X, WORLD_H);
-      ctx.fillStyle = "#fde68a";
-      ctx.fillRect(SEA_X - 28, 0, 28, WORLD_H);
+      ctx.fillStyle = "#0284c7"; ctx.fillRect(SEA_X, 0, WORLD_W - SEA_X, WORLD_H);
+      ctx.fillStyle = "#fde68a"; ctx.fillRect(SEA_X - 28, 0, 28, WORLD_H);
 
-      ctx.fillStyle = "#0369a1";
-      ctx.beginPath();
-      ctx.arc(LAKE.x, LAKE.y, LAKE.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#fde68a";
-      ctx.lineWidth = 14;
-      ctx.stroke();
-
-      ctx.strokeStyle = "rgba(186, 230, 253, 0.28)";
-      ctx.lineWidth = 1.6;
-      const waveShift = Math.sin(nowMs * 0.002) * 14;
-      for (let wy = 400; wy < WORLD_H - 300; wy += 420) {
-        ctx.beginPath();
-        ctx.moveTo(SEA_X + 120 + waveShift, wy);
-        ctx.quadraticCurveTo(SEA_X + 150 + waveShift, wy - 7, SEA_X + 180 + waveShift, wy);
-        ctx.stroke();
-      }
-      for (let ly = LAKE.y - 340; ly <= LAKE.y + 340; ly += 220) {
-        ctx.beginPath();
-        ctx.moveTo(LAKE.x - 160 - waveShift, ly);
-        ctx.quadraticCurveTo(LAKE.x - 130 - waveShift, ly - 6, LAKE.x - 100 - waveShift, ly);
-        ctx.stroke();
-      }
+      ctx.fillStyle = "#0369a1"; ctx.beginPath(); ctx.arc(LAKE.x, LAKE.y, LAKE.r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 14; ctx.stroke();
 
       drawLakeBridge();
 
       WATER_ISLAND_SPOTS.forEach(sp => {
-        ctx.fillStyle = "#f59e0b";
-        ctx.beginPath();
-        ctx.arc(sp.x, sp.y, sp.r + 32, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#fff";
-        ctx.lineWidth = 3;
-        ctx.stroke();
+        ctx.fillStyle = "#f59e0b"; ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r + 32, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.stroke();
       });
 
-      ctx.fillStyle = "#334155";
-      ctx.fillRect(0, 2320, SEA_X - 28, 160);
-      ctx.fillRect(2320, 0, 160, WORLD_H);
+      ctx.fillStyle = "#334155"; ctx.fillRect(0, 2320, SEA_X - 28, 160); ctx.fillRect(2320, 0, 160, WORLD_H);
       ctx.fillStyle = "#f8fafc";
       for (let rx = 40; rx < SEA_X - 50; rx += 95) ctx.fillRect(rx, 2396, 48, 8);
       for (let ry = 40; ry < WORLD_H - 40; ry += 95) ctx.fillRect(2396, ry, 8, 48);
 
-      drawSidewalks();
-      drawParkingLot();
-      drawFoodStall();
-      drawSoccerField();
-
+      drawSidewalks(); drawParkingLot(); drawFoodStall(); drawSoccerField();
       streetLamps.forEach(drawStreetLamp);
 
       BRIDGES.forEach(br => {
-        ctx.fillStyle = "#d97706";
-        ctx.fillRect(br.x, br.y, br.w, br.h);
-        ctx.strokeStyle = "#fef08a";
-        ctx.lineWidth = 3;
-        ctx.strokeRect(br.x, br.y, br.w, br.h);
-        ctx.fillStyle = "#fff";
-        ctx.font = "bold 11px sans-serif";
-        ctx.textAlign = "center";
+        ctx.fillStyle = "#d97706"; ctx.fillRect(br.x, br.y, br.w, br.h);
+        ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 3; ctx.strokeRect(br.x, br.y, br.w, br.h);
+        ctx.fillStyle = "#fff"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
         ctx.fillText("🌉 Jembatan Aman", br.x + br.w / 2, br.y - 8);
       });
 
-      ctx.fillStyle = "#f8fafc";
-      ctx.fillRect(HOSPITAL.x, HOSPITAL.y, HOSPITAL.w, HOSPITAL.h);
-      ctx.strokeStyle = "#ef4444";
-      ctx.lineWidth = 4;
-      ctx.strokeRect(HOSPITAL.x, HOSPITAL.y, HOSPITAL.w, HOSPITAL.h);
-      ctx.fillStyle = "#ef4444";
-      ctx.fillRect(HOSPITAL.x + 117, HOSPITAL.y + 25, 26, 70);
-      ctx.fillRect(HOSPITAL.x + 95, HOSPITAL.y + 47, 70, 26);
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "bold 13px sans-serif";
-      ctx.textAlign = "center";
+      ctx.fillStyle = "#f8fafc"; ctx.fillRect(HOSPITAL.x, HOSPITAL.y, HOSPITAL.w, HOSPITAL.h);
+      ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 4; ctx.strokeRect(HOSPITAL.x, HOSPITAL.y, HOSPITAL.w, HOSPITAL.h);
+      ctx.fillStyle = "#ef4444"; ctx.fillRect(HOSPITAL.x + 117, HOSPITAL.y + 25, 26, 70); ctx.fillRect(HOSPITAL.x + 95, HOSPITAL.y + 47, 70, 26);
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
       ctx.fillText("🏥 RUMAH SAKIT [W-05] (Penalti -20)", HOSPITAL.x + HOSPITAL.w / 2, HOSPITAL.y + 125);
 
       GUARD_POSTS.forEach(gp => {
-        ctx.beginPath();
-        ctx.arc(gp.x, gp.y, gp.r, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(gp.x, gp.y, gp.r, 0, Math.PI * 2);
         ctx.fillStyle = state.isNight ? "rgba(250, 204, 21, 0.24)" : "rgba(250, 204, 21, 0.08)";
-        ctx.fill();
-        ctx.strokeStyle = "#facc15";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.fillStyle = "#78350f";
-        ctx.fillRect(gp.x - 22, gp.y - 22, 44, 44);
-        ctx.fillStyle = "#fef08a";
-        ctx.font = "bold 12px sans-serif";
-        ctx.textAlign = "center";
+        ctx.fill(); ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = "#78350f"; ctx.fillRect(gp.x - 22, gp.y - 22, 44, 44);
+        ctx.fillStyle = "#fef08a"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
         ctx.fillText("🛡️ " + gp.label, gp.x, gp.y - 30);
       });
 
-      BUILDINGS.forEach(b => {
-        if (b.type === "mosque") {
-          drawMosque(b);
-        } else {
-          drawDetailedHouse(b, nowMs);
-        }
-      });
-
+      BUILDINGS.forEach(b => b.type === "mosque" ? drawMosque(b) : drawDetailedHouse(b, nowMs));
       drawRegionPlaques();
-
       QUESTION_SPOTS.filter(sp => sp.indoor === null).forEach(sp => drawQuestionSpot(sp, nowMs));
 
       boats.forEach(bt => {
-        ctx.save();
-        ctx.translate(bt.x, bt.y);
-        ctx.fillStyle = "#92400e";
-        ctx.beginPath();
-        ctx.moveTo(-28, -12); ctx.lineTo(28, -12); ctx.lineTo(20, 14); ctx.lineTo(-20, 14);
-        ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#f8fafc";
-        ctx.beginPath();
-        ctx.moveTo(0, -12); ctx.lineTo(0, -38); ctx.lineTo(22, -18);
-        ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#fff";
-        ctx.font = "bold 11px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(`⛵ Kapal #${bt.id} [W-08]`, 0, 28);
+        ctx.save(); ctx.translate(bt.x, bt.y);
+        ctx.fillStyle = "#92400e"; ctx.beginPath(); ctx.moveTo(-28, -12); ctx.lineTo(28, -12); ctx.lineTo(20, 14); ctx.lineTo(-20, 14); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(0, -38); ctx.lineTo(22, -18); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.fillText(`⛵ Kapal #${bt.id} [W-08]`, 0, 28);
         ctx.restore();
       });
 
@@ -3396,75 +3436,35 @@
       crocodiles.forEach(drawCrocodile);
 
       vehicles.forEach(v => {
-        ctx.save();
-        ctx.translate(v.x, v.y);
-        ctx.fillStyle = v.color;
+        ctx.save(); ctx.translate(v.x, v.y); ctx.fillStyle = v.color;
         if (v.type === "car") {
-          ctx.fillRect(-26, -15, 52, 30);
-          ctx.fillStyle = "#e0f2fe";
-          ctx.fillRect(-12, -11, 24, 22);
+          ctx.fillRect(-26, -15, 52, 30); ctx.fillStyle = "#e0f2fe"; ctx.fillRect(-12, -11, 24, 22);
         } else {
-          ctx.fillRect(-16, -7, 32, 14);
-          ctx.fillStyle = "#fff";
-          ctx.beginPath();
-          ctx.arc(0, 0, 5, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.fillRect(-16, -7, 32, 14); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       });
 
       trashes.forEach(tr => {
-        ctx.fillStyle = "#38bdf8";
-        ctx.beginPath();
-        ctx.arc(tr.x, tr.y, 9, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#fff";
-        ctx.font = "11px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("♻️ " + tr.kind, tr.x, tr.y - 13);
+        ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(tr.x, tr.y, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.font = "11px sans-serif"; ctx.textAlign = "center"; ctx.fillText("♻️ " + tr.kind, tr.x, tr.y - 13);
       });
 
       if (state.escortingGrandma) {
-        ctx.fillStyle = "rgba(34, 197, 94, 0.35)";
-        ctx.beginPath();
-        ctx.arc(grandma.dropOffX, grandma.dropOffY, 55, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#22c55e";
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.fillStyle = "#fff";
-        ctx.font = "bold 12px sans-serif";
-        ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(34, 197, 94, 0.35)"; ctx.beginPath(); ctx.arc(grandma.dropOffX, grandma.dropOffY, 55, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#22c55e"; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = "#fff"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
         ctx.fillText("🏁 Tempat Nenek Selesai Diseberangkan", grandma.dropOffX, grandma.dropOffY - 62);
       }
 
-      const gPhase = nowMs * 0.008;
-      const gHop = -Math.abs(Math.sin(gPhase)) * 3.5;
-      ctx.save();
-      ctx.translate(grandma.x, grandma.y + gHop);
-      ctx.rotate(Math.sin(gPhase) * 0.07);
-      ctx.scale(grandma.facing, 1);
-      ctx.fillStyle = "#7e22ce";
-      ctx.beginPath();
-      ctx.roundRect(-12, -20, 24, 30, 11);
-      ctx.fill();
-      ctx.strokeStyle = "#1e1b4b";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.fillStyle = "#f3e8ff";
-      ctx.beginPath();
-      ctx.roundRect(-1, -13, 13, 8.5, 4);
-      ctx.fill();
-      ctx.stroke();
+      const gPhase = nowMs * 0.008, gHop = -Math.abs(Math.sin(gPhase)) * 3.5;
+      ctx.save(); ctx.translate(grandma.x, grandma.y + gHop); ctx.rotate(Math.sin(gPhase) * 0.07); ctx.scale(grandma.facing, 1);
+      ctx.fillStyle = "#7e22ce"; ctx.beginPath(); ctx.roundRect(-12, -20, 24, 30, 11); ctx.fill(); ctx.strokeStyle = "#1e1b4b"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = "#f3e8ff"; ctx.beginPath(); ctx.roundRect(-1, -13, 13, 8.5, 4); ctx.fill(); ctx.stroke();
       ctx.restore();
 
-      ctx.fillStyle = "#fff";
-      ctx.font = "bold 12px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(
-        state.escortingGrandma ? "👵 Nenek (Sedang Diseberangkan)" : (grandma.needsHelp ? "👵 Nenek: Tolong Sebrangkan!" : "👵 Nenek (Jalan Santai)"),
-        grandma.x, grandma.y - 24
-      );
+      ctx.fillStyle = "#fff"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(state.escortingGrandma ? "👵 Nenek (Sedang Diseberangkan)" : (grandma.needsHelp ? "👵 Nenek: Tolong Sebrangkan!" : "👵 Nenek (Jalan Santai)"), grandma.x, grandma.y - 24);
 
       if (state.isNight) {
         pocongs.forEach(drawPocong);
@@ -3472,55 +3472,39 @@
       }
 
       trees.forEach(t => {
-        ctx.save();
-        ctx.translate(t.x, t.y);
-        ctx.scale(t.scale, t.scale);
-        ctx.fillStyle = "#78350f";
-        ctx.fillRect(-6, 0, 12, 24);
-        ctx.fillStyle = t.type === "pine" ? "#15803d" : "#166534";
-        ctx.beginPath();
-        ctx.arc(0, -16, 26, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.save(); ctx.translate(t.x, t.y); ctx.scale(t.scale, t.scale);
+        ctx.fillStyle = "#78350f"; ctx.fillRect(-6, 0, 12, 24);
+        ctx.fillStyle = t.type === "pine" ? "#15803d" : "#166534"; ctx.beginPath(); ctx.arc(0, -16, 26, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       });
 
       bots.forEach((b, i) => {
         const dist = Math.hypot(player.x - b.x, player.y - b.y);
-        drawCharacter(b.x, b.y, b.skin, b.name, nowMs * 0.0095 + (b.phase || i), true, b.facing || 1, b.role === "teacher", dist, b.gender || "male", false);
+        drawCharacter(b.x, b.y, b.skin, b.name, nowMs * 0.0095 + (b.phase || i), true, b.facing || 1, b.role === "teacher", dist, b.gender || "male", false, b.customColor, b.emoticon);
       });
 
       Object.values(remotePeers).forEach(rp => {
         if ((rp.clientId && rp.clientId === clientId) || rp.insideBuilding) return;
         const dist = Math.hypot(player.x - rp.x, player.y - rp.y);
-        drawCharacter(rp.x, rp.y, rp.skin, rp.name, rp.walkPhase || nowMs * 0.0095, !!rp.moving, rp.facing || 1, rp.role === "teacher", dist, rp.gender || "male", !!rp.micOn);
+        drawCharacter(rp.x, rp.y, rp.skin, rp.name, rp.walkPhase || nowMs * 0.0095, !!rp.moving, rp.facing || 1, rp.role === "teacher", dist, rp.gender || "male", !!rp.micOn, rp.customColor, rp.emoticon);
       });
 
-      drawCharacter(player.x, player.y, state.skin, state.name, player.walkPhase, player.moving, player.facing, state.role === "teacher", null, state.gender, state.micOn);
+      drawCharacter(player.x, player.y, state.skin, state.name, player.walkPhase, player.moving, player.facing, state.role === "teacher", null, state.gender, state.micOn, state.customColor, state.emoticon);
       drawCompassArrow();
 
       birds.forEach(bd => {
         const flap = Math.sin(bd.wing) * 4;
-        ctx.save();
-        ctx.translate(bd.x, bd.y);
-        ctx.strokeStyle = "#f8fafc";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(-7, flap); ctx.quadraticCurveTo(-3, -3, 0, 0); ctx.quadraticCurveTo(3, -3, 7, flap);
-        ctx.stroke();
+        ctx.save(); ctx.translate(bd.x, bd.y); ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-7, flap); ctx.quadraticCurveTo(-3, -3, 0, 0); ctx.quadraticCurveTo(3, -3, 7, flap); ctx.stroke();
         ctx.restore();
       });
 
       ctx.restore();
 
       if (state.isNight) {
-        const grad = ctx.createRadialGradient(
-          canvas.width / 2, canvas.height / 2, 95,
-          canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height) * 0.56
-        );
-        grad.addColorStop(0, "rgba(2, 6, 23, 0.22)");
-        grad.addColorStop(1, "rgba(2, 6, 23, 0.86)");
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const grad = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, 95, canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height) * 0.56);
+        grad.addColorStop(0, "rgba(2, 6, 23, 0.22)"); grad.addColorStop(1, "rgba(2, 6, 23, 0.86)");
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
 
       drawMinimap();
@@ -3541,7 +3525,45 @@
       toastTimeout = setTimeout(() => t.classList.add("hidden"), 3400);
     }
 
+    window.switchRole = switchRole;
+    window.toggleCloudConfigBox = toggleCloudConfigBox;
+    window.applyFirebaseConfigFromUI = applyFirebaseConfigFromUI;
+    window.clearFirebaseConfigFromUI = clearFirebaseConfigFromUI;
+    window.updateStudentPreview = updateStudentPreview;
+    window.onStudentRoomInput = onStudentRoomInput;
+    window.proceedStudentLobby = proceedStudentLobby;
+    window.refreshTeacherRoomSync = refreshTeacherRoomSync;
+    window.onTeacherSubjectChange = onTeacherSubjectChange;
+    window.saveQuestionItem = saveQuestionItem;
+    window.startEditQuestion = startEditQuestion;
+    window.cancelEditQuestion = cancelEditQuestion;
+    window.deleteQuestionItem = deleteQuestionItem;
+    window.resetQuestionsToDefault = resetQuestionsToDefault;
+    window.copyStudentLink = copyStudentLink;
+    window.startAsTeacher = startAsTeacher;
+    window.enterArena = enterArena;
+    window.toggleMinimap = toggleMinimap;
+    window.openRegionModal = openRegionModal;
+    window.closeRegionModal = closeRegionModal;
+    window.openLiveScoreModal = openLiveScoreModal;
+    window.renderLiveScoreTable = renderLiveScoreTable;
+    window.closeLiveScoreModal = closeLiveScoreModal;
+    window.toggleMic = toggleMic;
+    window.toggleMusic = toggleMusic;
+    window.toggleDayNight = toggleDayNight;
+    window.teleportToStudent = teleportToStudent;
+    window.spawnBonusEvent = spawnBonusEvent;
+    window.endMatch = endMatch;
+    window.toggleBoat = toggleBoat;
+    window.handleGrandmaOption = handleGrandmaOption;
+    window.interactAction = interactAction;
+    window.openLocationQuiz = openLocationQuiz;
+    window.closeQuizModal = closeQuizModal;
+    window.closeCostumeModal = closeCostumeModal;
+    window.downloadRecapCSV = downloadRecapCSV;
+
     initLobby();
   </script>
 </body>
 </html>
+```
