@@ -219,7 +219,7 @@
       <div id="cloudConfigPanel" class="teacher-subbox hidden" style="margin-bottom:10px;">
         <h3>☁️ Pengaturan Sinkronisasi Lintas Perangkat (Firebase Firestore)</h3>
         <div style="font-size:0.74rem; color:#cbd5e1; margin-bottom:6px; line-height:1.35;">
-          Tempel objek konfigurasi Firebase (JSON atau JS object) agar guru di laptop/HP dan murid di HP berbeda saling melihat status room, daftar murid login, soal, dan papan nilai secara langsung. Jika dikosongkan, game tetap berjalan normal secara lokal.
+          Konfigurasi Firebase proyek <b>KebunJuara2D</b> sudah tertanam otomatis di kode agar tidak hilang walau data Chrome dihapus. Anda juga bisa menempelkan config lain di bawah ini jika ingin menggantinya secara manual.
         </div>
         <textarea id="firebaseConfigInput" placeholder='Contoh: {"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
         <div class="q-bank-actions">
@@ -481,7 +481,7 @@
   <div id="liveScoreModal" class="modal hidden">
     <div class="box" style="max-width:660px;">
       <h1>📊 PENDATAAN NILAI & TARGET TUNTAS</h1>
-      <div class="sub">Target Tuntas: ≥3 Soal Benar, ≥4 Sampah & ≥1 Bantu Nenek</div>
+      <div class="sub" id="liveScoreSub">Target Tuntas: Semua Soal Mapel Benar, ≥4 Sampah & ≥1 Bantu Nenek</div>
       <div class="row" style="align-items:center; margin-bottom:6px;">
         <div>
           <label style="margin:0 0 3px;">Filter Mata Pelajaran</label>
@@ -566,51 +566,62 @@
       ROSTER_PREFIX: "kebun_juara_roster_v1_"
     };
 
+    const EMBEDDED_FIREBASE_CFG = {
+      apiKey: "AIzaSyDSN95g7odfDSH-oB4aBDpjxelqNPCrN4Y",
+      authDomain: "kebunjuara2d.firebaseapp.com",
+      databaseURL: "https://kebunjuara2d-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "kebunjuara2d",
+      storageBucket: "kebunjuara2d.firebasestorage.app",
+      messagingSenderId: "279226703325",
+      appId: "1:279226703325:web:c8829901bc380cb1eb6a34",
+      measurementId: "G-PS3REXC038"
+    };
+
     const SUBJECT_TASK_GUIDES = {
       "Bahasa_Indo": {
         short: "B. Indo",
         label: "Bahasa Indonesia",
-        desc: "Cari simbol soal ❓ bertema Bahasa Indonesia di peta, baca kalimat & teks dengan teliti, pilih jawaban paling tepat, lalu kumpulkan poin untuk membuka kostum keren di Ruang Kostum."
+        desc: "Cari simbol soal ❓ bertema Bahasa Indonesia di peta, baca kalimat & teks dengan teliti, pilih jawaban paling tepat sesuai jumlah soal mapel, lalu kumpulkan poin untuk membuka kostum keren di Ruang Kostum."
       },
       "IPAS": {
         short: "IPAS",
         label: "IPAS",
-        desc: "Jelajahi lingkungan kota & alam (termasuk perairan & pegunungan), klik simbol soal ❓ IPAS tentang sains & lingkungan, pungut sampah ♻️, dan jaga keselamatan saat malam tiba."
+        desc: "Jelajahi lingkungan kota & alam (termasuk perairan & pegunungan), klik simbol soal ❓ IPAS sebanyak soal mapel yang tersedia, pungut sampah ♻️, dan jaga keselamatan saat malam tiba."
       },
       "PKN": {
         short: "PKN",
         label: "PKN",
-        desc: "Kerjakan soal ❓ PKN tentang Pancasila, musyawarah, dan toleransi di sekitar kawasan kota & ibadah, serta bantu Nenek menyeberang jalan 👵 sebagai wujud sikap peduli sesama."
+        desc: "Kerjakan seluruh soal ❓ PKN tentang Pancasila, musyawarah, dan toleransi di sekitar kawasan kota & ibadah, serta bantu Nenek menyeberang jalan 👵 sebagai wujud sikap peduli sesama."
       },
       "SKI": {
         short: "SKI",
         label: "SKI",
-        desc: "Cari pos soal ❓ Sejarah Kebudayaan Islam (seperti di sekitar Masjid & Situs Kuno), jawab soal sejarah keteladanan dengan benar, dan kumpulkan poin prestasi."
+        desc: "Cari pos soal ❓ Sejarah Kebudayaan Islam (seperti di sekitar Masjid & Situs Kuno), jawab seluruh soal sejarah keteladanan dengan benar, dan kumpulkan poin prestasi."
       },
       "Akidah": {
         short: "Akidah",
         label: "Akidah",
-        desc: "Tugas Akidah: Kunjungi titik soal ❓ Akidah (terutama di area Masjid & lingkungan sekitar), jawab soal Asmaul Husna, sikap pemaaf, dan syukur ciptaan Allah, lalu selesaikan juga misi kebersihan & bantu nenek."
+        desc: "Tugas Akidah: Kunjungi titik soal ❓ Akidah (terutama di area Masjid & lingkungan sekitar), jawab seluruh soal Asmaul Husna, sikap pemaaf, dan syukur ciptaan Allah, lalu selesaikan juga misi kebersihan & bantu nenek."
       },
       "Fiqih": {
         short: "Fiqih",
         label: "Fiqih",
-        desc: "Temukan simbol soal ❓ Fiqih di sekitar Pasar Makanan, Danau, atau Balai, pahami aturan halal/haram, akad jual beli, dan zakat, lalu jawab soal dengan tepat."
+        desc: "Temukan simbol soal ❓ Fiqih di sekitar Pasar Makanan, Danau, atau Balai, pahami aturan halal/haram, akad jual beli, dan zakat, lalu jawab seluruh soal dengan tepat."
       },
       "Qurdis": {
         short: "Qurdis",
         label: "Qurdis (Qur'an Hadits)",
-        desc: "Masuk ke area Masjid atau titik soal ❓ Qurdis, pelajari kandungan ayat & hadits pilihan, jawab soal dengan teliti, dan kumpulkan poin."
+        desc: "Masuk ke area Masjid atau titik soal ❓ Qurdis, pelajari kandungan ayat & hadits pilihan, jawab seluruh soal dengan teliti, dan kumpulkan poin."
       },
       "SBK": {
         short: "SBK",
         label: "SBK",
-        desc: "Kunjungi titik soal ❓ SBK di area Toko Baju atau Permukiman Timur, jawab pertanyaan seni rupa, tari daerah, dan alat musik tradisional, lalu kunjungi Ruang Kostum."
+        desc: "Kunjungi titik soal ❓ SBK di area Toko Baju atau Permukiman Timur, jawab seluruh pertanyaan seni rupa, tari daerah, dan alat musik tradisional, lalu kunjungi Ruang Kostum."
       },
       "Tahfidz": {
         short: "Tahfidz",
         label: "Tahfidz Juz 30",
-        desc: "Temukan titik soal ❓ Tahfidz Juz 30, ingat urutan surah, ayat, dan hafalan Juz 30, lalu jawab soal dengan tepat untuk menambah poin."
+        desc: "Temukan titik soal ❓ Tahfidz Juz 30, ingat urutan surah, ayat, dan hafalan Juz 30, lalu jawab seluruh soal dengan tepat untuk menambah poin."
       }
     };
 
@@ -701,6 +712,12 @@
     }
 
     const QUIZ_BANK = loadInitialQuizBank();
+
+    function getRequiredQuizCount(subjKey = state.subject) {
+      const key = subjKey && QUIZ_BANK[subjKey] ? subjKey : "Bahasa_Indo";
+      const arr = QUIZ_BANK[key];
+      return Math.max(1, Array.isArray(arr) ? arr.length : 3);
+    }
 
     function persistCustomQuizBank() {
       try {
@@ -918,13 +935,10 @@
             cfg = JSON.parse(__firebase_config);
           } else {
             const saved = localStorage.getItem(STORAGE_KEYS.FIREBASE_CFG);
-            if (saved) cfg = parseFirebaseConfigInput(saved);
+            cfg = saved ? parseFirebaseConfigInput(saved) : EMBEDDED_FIREBASE_CFG;
           }
         } catch (err) {
-          cloudConnected = false;
-          updateSyncBannerUI("(Gagal membaca config lokal)");
-          showToast("⚠️ Gagal membaca konfigurasi Firebase: " + (err?.message || "format tidak valid"));
-          return;
+          cfg = EMBEDDED_FIREBASE_CFG;
         }
       }
 
@@ -1021,6 +1035,7 @@
               }
             });
             persistCustomQuizBank();
+            updateQuestUI();
           } catch {}
         }
         if (typeof data.isNight === "boolean" && state.role === "student") {
@@ -1160,10 +1175,12 @@
       const subj = getActiveSubjectKey();
       state.subject = subj;
       const info = getSubjectInfo(subj);
-      document.getElementById("teacherSubjTaskDesc").innerHTML = `📌 <b>Tugas Murid (${info.label}):</b> ${info.desc}`;
-      document.getElementById("teaBankSubjLabel").textContent = info.label;
+      const totalQ = getRequiredQuizCount(subj);
+      document.getElementById("teacherSubjTaskDesc").innerHTML = `📌 <b>Tugas Murid (${info.label} • Target ${totalQ} Soal):</b> ${info.desc}`;
+      document.getElementById("teaBankSubjLabel").textContent = `${info.label} (${totalQ} Soal)`;
       cancelEditQuestion();
       renderTeacherQuestionList();
+      updateQuestUI();
       broadcastState({ type: "SET_SUBJECT", subject: subj });
       pushCloudRoomUpdate({ subject: subj });
     }
@@ -1214,15 +1231,16 @@
 
       if (editingQuestionIndex !== null && QUIZ_BANK[subj][editingQuestionIndex]) {
         QUIZ_BANK[subj][editingQuestionIndex] = payload;
-        showToast("✅ Soal berhasil diperbarui!");
+        showToast(`✅ Soal diperbarui! Target soal mapel: ${QUIZ_BANK[subj].length} soal.`);
       } else {
         QUIZ_BANK[subj].push(payload);
-        showToast("➕ Soal baru berhasil ditambahkan!");
+        showToast(`➕ Soal ditambah! Target soal anak sekarang ${QUIZ_BANK[subj].length} soal.`);
       }
 
       persistCustomQuizBank();
       cancelEditQuestion();
       renderTeacherQuestionList();
+      onTeacherSubjectChange();
       broadcastState({ type: "SYNC_QUIZ_BANK", subject: subj, questions: QUIZ_BANK[subj] });
       pushCloudRoomUpdate({ customQuizJson: JSON.stringify(QUIZ_BANK) });
     }
@@ -1267,9 +1285,10 @@
       if (editingQuestionIndex === idx) cancelEditQuestion();
       persistCustomQuizBank();
       renderTeacherQuestionList();
+      onTeacherSubjectChange();
       broadcastState({ type: "SYNC_QUIZ_BANK", subject: subj, questions: QUIZ_BANK[subj] });
       pushCloudRoomUpdate({ customQuizJson: JSON.stringify(QUIZ_BANK) });
-      showToast("🗑️ Soal dihapus dari bank soal.");
+      showToast(`🗑️ Soal dihapus. Target soal anak sekarang ${QUIZ_BANK[subj].length} soal.`);
     }
 
     function resetQuestionsToDefault() {
@@ -1279,6 +1298,7 @@
       cancelEditQuestion();
       persistCustomQuizBank();
       renderTeacherQuestionList();
+      onTeacherSubjectChange();
       broadcastState({ type: "SYNC_QUIZ_BANK", subject: subj, questions: QUIZ_BANK[subj] });
       pushCloudRoomUpdate({ customQuizJson: JSON.stringify(QUIZ_BANK) });
       showToast("↺ Soal mapel dikembalikan ke bawaan.");
@@ -1314,9 +1334,10 @@
     function updateStudentPreview() {
       const subj = getActiveSubjectKey();
       const info = getSubjectInfo(subj);
+      const totalQ = getRequiredQuizCount(subj);
       const lbl = document.getElementById("stuAssignedSubjLabel");
       const desc = document.getElementById("stuTaskDesc");
-      if (lbl) lbl.textContent = info.label;
+      if (lbl) lbl.textContent = `${info.label} (Target ${totalQ} Soal)`;
       if (desc) desc.textContent = info.desc;
     }
 
@@ -1548,17 +1569,20 @@
     }
 
     function isTargetCompleted(p) {
-      return (p.correctCount || 0) >= 3 && (p.trashCount || 0) >= 4 && (p.grandmaCount || 0) >= 1;
+      const reqQ = getRequiredQuizCount(p.subject || state.subject);
+      return (p.correctCount || 0) >= reqQ && (p.trashCount || 0) >= 4 && (p.grandmaCount || 0) >= 1;
     }
 
     function updateQuestUI() {
-      const info = getSubjectInfo(state.subject);
-      document.getElementById("hudTargetSubj").textContent = info.short;
+      const subjKey = state.subject;
+      const info = getSubjectInfo(subjKey);
+      const reqQ = getRequiredQuizCount(subjKey);
+      document.getElementById("hudTargetSubj").textContent = `${info.short} (${reqQ} Soal)`;
       document.getElementById("hudStreak").textContent = `${state.streak}x`;
-      document.getElementById("qProg").textContent = `${Math.min(3, state.correctCount)}/3`;
+      document.getElementById("qProg").textContent = `${Math.min(reqQ, state.correctCount)}/${reqQ}`;
       document.getElementById("tProg").textContent = `${Math.min(4, state.trashCount)}/4`;
       document.getElementById("gProg").textContent = `${Math.min(1, state.grandmaCount)}/1`;
-      document.getElementById("hudTaskHint").textContent = `Tugas ${info.label}: ${info.desc}`;
+      document.getElementById("hudTaskHint").textContent = `Tugas ${info.label} (Jawab ${reqQ} soal): ${info.desc}`;
 
       const badge = document.getElementById("targetBadge");
       if (isTargetCompleted(state)) {
@@ -1604,6 +1628,11 @@
 
     function renderLiveScoreTable() {
       const filterVal = document.getElementById("scoreFilterSubject")?.value || "ALL";
+      const subEl = document.getElementById("liveScoreSub");
+      if (subEl) {
+        const reqLabel = filterVal === "ALL" ? `Semua Soal Mapel Aktif (${getRequiredQuizCount(state.subject)} Soal)` : `${getRequiredQuizCount(filterVal)} Soal ${getSubjectInfo(filterVal).label}`;
+        subEl.textContent = `Target Tuntas: ${reqLabel} Benar, ≥4 Sampah & ≥1 Bantu Nenek`;
+      }
       const tbody = document.getElementById("liveScoreBody");
       tbody.innerHTML = "";
       const list = getAllParticipants()
@@ -1616,12 +1645,13 @@
       }
 
       list.forEach(p => {
+        const reqQ = getRequiredQuizCount(p.subject || state.subject);
         const done = isTargetCompleted(p);
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><b>${p.name}</b></td>
           <td>${getSubjectInfo(p.subject).label}</td>
-          <td>${p.correctCount}/3</td>
+          <td>${p.correctCount}/${reqQ}</td>
           <td>♻️${p.trashCount}/4 • 👵${p.grandmaCount}/1</td>
           <td>${p.quizScore}</td>
           <td>${p.bonusScore}</td>
@@ -1791,10 +1821,11 @@
       if (cloudConnected) subscribeCloudRoom(state.room);
 
       const subjInfo = getSubjectInfo(state.subject);
+      const totalQ = getRequiredQuizCount(state.subject);
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("waitScreen").classList.remove("hidden");
       document.getElementById("waitInfo").textContent = `Room: ${state.room} • Murid: ${state.name} • Menunggu Pak M. Syukri Harahap, S.Pd. menekan tombol Mulai...`;
-      document.getElementById("waitSubjName").textContent = subjInfo.label;
+      document.getElementById("waitSubjName").textContent = `${subjInfo.label} (Target ${totalQ} Soal)`;
       document.getElementById("waitSubjDesc").textContent = subjInfo.desc;
 
       const joinPayload = {
@@ -1907,6 +1938,7 @@
           } else if (d.type === "SYNC_QUIZ_BANK" && d.subject && Array.isArray(d.questions)) {
             QUIZ_BANK[d.subject] = d.questions;
             persistCustomQuizBank();
+            updateQuestUI();
           } else if (d.type === "START_MATCH" && state.role === "student") {
             if (d.quizBank) {
               Object.keys(d.quizBank).forEach(k => { QUIZ_BANK[k] = d.quizBank[k]; });
@@ -2427,8 +2459,9 @@
       const list = QUIZ_BANK[subjKey] || QUIZ_BANK["Bahasa_Indo"];
       const qObj = list[Math.floor(Math.random() * list.length)];
       const subjLabel = getSubjectInfo(subjKey).label;
+      const reqQ = getRequiredQuizCount(subjKey);
 
-      document.getElementById("qModalTitle").textContent = `📘 Soal ${subjLabel}`;
+      document.getElementById("qModalTitle").textContent = `📘 Soal ${subjLabel} (${Math.min(reqQ, state.correctCount)}/${reqQ})`;
       document.getElementById("qModalSub").textContent = `📍 ${spot.label} (+20 Poin & +20 Koin + Bonus Combo)`;
       document.getElementById("qModalText").textContent = qObj.q;
 
@@ -2453,9 +2486,9 @@
             updateQuestUI();
             playRewardFanfare();
             addScore(20 + comboBonus, 0, 20 + comboBonus);
-            expBox.textContent = `✅ Benar (+${20 + comboBonus} Poin, +${20 + comboBonus} Koin)! Catatan: ${qObj.exp}`;
+            expBox.textContent = `✅ Benar (+${20 + comboBonus} Poin, +${20 + comboBonus} Koin) • Progres Soal: ${state.correctCount}/${reqQ}. Catatan: ${qObj.exp}`;
             expBox.classList.remove("hidden");
-            showToast(comboBonus > 0 ? `🔥 Combo ${state.streak}x! +${20 + comboBonus} Poin & Koin!` : `✅ Benar! +20 Poin & +20 Koin (${subjLabel})`);
+            showToast(comboBonus > 0 ? `🔥 Combo ${state.streak}x! +${20 + comboBonus} Poin & Koin (${state.correctCount}/${reqQ})` : `✅ Benar! +20 Poin & +20 Koin (${state.correctCount}/${reqQ})`);
           } else {
             state.streak = 0;
             updateQuestUI();
@@ -2550,12 +2583,13 @@
       lastRecapRows = allPlayers;
 
       allPlayers.forEach(p => {
+        const reqQ = getRequiredQuizCount(p.subject || state.subject);
         const done = isTargetCompleted(p);
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><b>${p.name}</b></td>
           <td>${getSubjectInfo(p.subject).label}</td>
-          <td>${p.correctCount} Soal • ♻️${p.trashCount} • 👵${p.grandmaCount}</td>
+          <td>${p.correctCount}/${reqQ} Soal • ♻️${p.trashCount} • 👵${p.grandmaCount}</td>
           <td>${p.quizScore}</td>
           <td>${p.bonusScore}</td>
           <td><span class="badge" style="background:var(--accent2);color:#000;">${p.score}</span></td>
@@ -2567,11 +2601,12 @@
     }
 
     function downloadRecapCSV() {
-      const headers = ["Nama", "Mapel", "Soal_Benar", "Sampah_Pungut", "Bantu_Nenek", "Poin_Kuis", "Poin_Misi_Penalti", "Total_Poin", "Status_Target"];
+      const headers = ["Nama", "Mapel", "Soal_Benar", "Target_Soal", "Sampah_Pungut", "Bantu_Nenek", "Poin_Kuis", "Poin_Misi_Penalti", "Total_Poin", "Status_Target"];
       const lines = [headers.join(",")];
       lastRecapRows.forEach(p => {
+        const reqQ = getRequiredQuizCount(p.subject || state.subject);
         const done = isTargetCompleted(p) ? "Tuntas" : "Belum";
-        lines.push([`"${p.name}"`, `"${getSubjectInfo(p.subject).label}"`, p.correctCount, p.trashCount, p.grandmaCount, p.quizScore, p.bonusScore, p.score, `"${done}"`].join(","));
+        lines.push([`"${p.name}"`, `"${getSubjectInfo(p.subject).label}"`, p.correctCount, reqQ, p.trashCount, p.grandmaCount, p.quizScore, p.bonusScore, p.score, `"${done}"`].join(","));
       });
       const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
@@ -2834,10 +2869,11 @@
     function drawCompassArrow() {
       if (state.insideBuilding || state.role !== "student") return;
       let targetX = null, targetY = null, arrowColor = "#fde047";
+      const reqQ = getRequiredQuizCount(state.subject);
 
       if (state.escortingGrandma) {
         targetX = grandma.dropOffX; targetY = grandma.dropOffY; arrowColor = "#4ade80";
-      } else if (state.correctCount < 3) {
+      } else if (state.correctCount < reqQ) {
         const mySpots = QUESTION_SPOTS.filter(sp => sp.indoor === null && sp.subj === state.subject);
         const pool = mySpots.length > 0 ? mySpots : QUESTION_SPOTS.filter(sp => sp.indoor === null);
         let best = null, bestD = Infinity;
@@ -3274,7 +3310,7 @@
       ctx.fillStyle = "#334155"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.ellipse(0, 0, 38, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(-4, -14); ctx.lineTo(6, -32); ctx.lineTo(14, -13); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-36, 0); ctx.lineTo(-54, -16); ctx.lineTo(-48, 0); ctx.lineTo(-54, 16); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-36, 0); ctx.lineTo(-54, -16); ctx.lineTo(-48, 0); ctx.lineTo(-54, 16); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(24, -4, 3, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#ffffff"; ctx.fillRect(22, 3, 12, 4);
       ctx.restore();
