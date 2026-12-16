@@ -76,7 +76,7 @@
     .lobby-list-item {
       display: flex; justify-content: space-between; align-items: center;
       background: #0f172a; border: 1px solid #334155; border-radius: 8px;
-      padding: 6px 10px; margin-top: 5px; font-size: 0.78rem; gap: 8px;
+      padding: 6px 10px; margin-top: 5px; font-size: 0.78rem; gap: 8px; flex-wrap: wrap;
     }
 
     .sync-banner {
@@ -373,7 +373,10 @@
         </div>
 
         <div class="teacher-subbox">
-          <h3>👥 Anak-Anak yang Sedang Login / Berhasil Masuk (<span id="teaLoggedCount">0</span>)</h3>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+            <h3 style="margin-bottom:0;">👥 Anak-Anak yang Sedang Login / Berhasil Masuk (<span id="teaLoggedCount">0</span>)</h3>
+            <button type="button" class="btn btn-blue btn-sm" onclick="cleanDuplicateStudents()">🧹 Bersihkan Duplikat</button>
+          </div>
           <div id="teacherLoggedStudents" style="font-size:0.78rem; color:#cbd5e1;">
             Belum ada murid yang masuk ke room ini. Bagikan link murid agar anak-anak masuk ke ruang tunggu.
           </div>
@@ -560,7 +563,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, onSnapshot, deleteField } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const STORAGE_KEYS = {
       FIREBASE_CFG: "kebun_juara_firebase_cfg_v1",
@@ -1066,14 +1069,31 @@
         if (!snap.exists()) return;
         const rData = snap.data();
         const peers = rData?.peers || {};
+
+        if (state.role === "student" && !peers[clientId]) {
+          const hadEntry = Boolean(lobbyRoster[clientId] || remotePeers[clientId]);
+          if (hadEntry && (!document.getElementById("waitScreen").classList.contains("hidden") || state.running)) {
+            delete lobbyRoster[clientId];
+            delete remotePeers[clientId];
+            exitToLobby();
+            showToast("⚠️ Anda dikeluarkan dari room oleh guru.");
+            return;
+          }
+        }
+
+        const nextLobby = {};
+        const nextRemote = {};
         Object.keys(peers).forEach(pKey => {
           if (pKey === clientId) return;
           const pInfo = peers[pKey];
-          lobbyRoster[pKey] = pInfo;
+          if (!pInfo || !pInfo.name) return;
+          nextLobby[pKey] = pInfo;
           if (pInfo.status === "Di Arena") {
-            remotePeers[pKey] = pInfo;
+            nextRemote[pKey] = pInfo;
           }
         });
+        lobbyRoster = nextLobby;
+        remotePeers = nextRemote;
         renderTeacherLoggedStudents();
         updateWaitStats();
       }, () => {});
@@ -1313,7 +1333,10 @@
       const countEl = document.getElementById("teaLoggedCount");
       if (!container || !countEl) return;
 
-      const entries = Object.values(lobbyRoster).filter(r => r.role === "student");
+      const entries = Object.entries(lobbyRoster)
+        .map(([key, val]) => ({ ...val, _entryKey: val.clientId || key }))
+        .filter(r => r.role === "student");
+
       countEl.textContent = String(entries.length);
 
       if (entries.length === 0) {
@@ -1325,14 +1348,126 @@
       entries.forEach(st => {
         const emotMap = { smile: "😊", happy: "😄", cool: "😎", surprised: "😮" };
         const genderLabel = st.gender === "female" ? "🧕 Muslimah" : "👦 Muslim";
+        const safeName = String(st.name || "Murid").replace(/'/g, "\\'");
         const row = document.createElement("div");
         row.className = "lobby-list-item";
         row.innerHTML = `
-          <span><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${st.customColor || "#ef4444"};border:1px solid #fff;margin-right:5px;"></span><b>${st.name}</b> • ${genderLabel} ${emotMap[st.emoticon] || "😊"}</span>
-          <span class="badge" style="background:#10b981;color:#0f172a;">Masuk (${st.status || "Ruang Tunggu"})</span>
+          <span>
+            <span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${st.customColor || "#ef4444"};border:1px solid #fff;margin-right:5px;"></span>
+            <b>${st.name}</b> • ${genderLabel} ${emotMap[st.emoticon] || "😊"}
+          </span>
+          <span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="badge" style="background:#10b981;color:#0f172a;">Masuk (${st.status || "Ruang Tunggu"})</span>
+            <button type="button" class="btn btn-red btn-sm" onclick="kickStudentEntry('${st._entryKey}', '${safeName}')">Keluarkan</button>
+          </span>
         `;
         container.appendChild(row);
       });
+    }
+
+    async function kickStudentEntry(targetKey, targetName = "") {
+      if (state.role !== "teacher") return;
+
+      const removedKeys = new Set();
+      Object.keys(lobbyRoster).forEach(k => {
+        const item = lobbyRoster[k];
+        if (k === targetKey || item?.clientId === targetKey || (!targetKey && targetName && item?.name === targetName)) {
+          removedKeys.add(k);
+          if (item?.clientId) removedKeys.add(item.clientId);
+          delete lobbyRoster[k];
+        }
+      });
+
+      Object.keys(remotePeers).forEach(k => {
+        const item = remotePeers[k];
+        if (k === targetKey || item?.clientId === targetKey || removedKeys.has(k) || (!targetKey && targetName && item?.name === targetName)) {
+          removedKeys.add(k);
+          delete remotePeers[k];
+        }
+      });
+
+      try {
+        const roomCode = (getCurrentRoomCode() || "6C-JUARA").trim();
+        const localRosterKey = STORAGE_KEYS.ROSTER_PREFIX + roomCode;
+        const savedRoster = JSON.parse(localStorage.getItem(localRosterKey) || "{}");
+        Object.keys(savedRoster).forEach(k => {
+          if (removedKeys.has(k) || k === targetKey || savedRoster[k]?.clientId === targetKey) {
+            delete savedRoster[k];
+          }
+        });
+        localStorage.setItem(localRosterKey, JSON.stringify(savedRoster));
+      } catch {}
+
+      renderTeacherLoggedStudents();
+      updateWaitStats();
+      broadcastState({ type: "KICK_STUDENT", targetId: targetKey, targetName });
+
+      if (cloudConnected && cloudDb && removedKeys.size > 0) {
+        try {
+          const appId = typeof __app_id !== "undefined" && __app_id ? __app_id : "kebun-juara-2d";
+          const cleanRoom = (getCurrentRoomCode() || "6C-JUARA").trim();
+          const rosterRef = doc(cloudDb, "artifacts", appId, "public", "data", "kebun_juara_rosters", cleanRoom);
+          const peersDeletePatch = {};
+          removedKeys.forEach(rk => { peersDeletePatch[rk] = deleteField(); });
+          await setDoc(rosterRef, { peers: peersDeletePatch, updatedAt: Date.now() }, { merge: true });
+        } catch {}
+      }
+
+      showToast(`🚪 ${targetName || "Murid"} dikeluarkan dari room.`);
+    }
+
+    async function cleanDuplicateStudents() {
+      if (state.role !== "teacher") return;
+
+      const seenNames = new Map();
+      const duplicateKeys = new Set();
+
+      const ordered = Object.entries(lobbyRoster)
+        .map(([key, val]) => ({ key, val, ts: val?.lastSeen || 0 }))
+        .sort((a, b) => b.ts - a.ts);
+
+      ordered.forEach(({ key, val }) => {
+        if (!val || val.role !== "student") return;
+        const normName = (val.name || "").trim().toLowerCase();
+        if (!normName) return;
+        if (seenNames.has(normName)) {
+          duplicateKeys.add(key);
+          if (val.clientId) duplicateKeys.add(val.clientId);
+          delete lobbyRoster[key];
+          delete remotePeers[key];
+        } else {
+          seenNames.set(normName, key);
+        }
+      });
+
+      if (duplicateKeys.size === 0) {
+        showToast("✨ Tidak ada entri murid duplikat yang ditemukan.");
+        return;
+      }
+
+      try {
+        const roomCode = (getCurrentRoomCode() || "6C-JUARA").trim();
+        const localRosterKey = STORAGE_KEYS.ROSTER_PREFIX + roomCode;
+        const savedRoster = JSON.parse(localStorage.getItem(localRosterKey) || "{}");
+        duplicateKeys.forEach(dk => { delete savedRoster[dk]; });
+        localStorage.setItem(localRosterKey, JSON.stringify(savedRoster));
+      } catch {}
+
+      renderTeacherLoggedStudents();
+      updateWaitStats();
+
+      if (cloudConnected && cloudDb) {
+        try {
+          const appId = typeof __app_id !== "undefined" && __app_id ? __app_id : "kebun-juara-2d";
+          const cleanRoom = (getCurrentRoomCode() || "6C-JUARA").trim();
+          const rosterRef = doc(cloudDb, "artifacts", appId, "public", "data", "kebun_juara_rosters", cleanRoom);
+          const peersDeletePatch = {};
+          duplicateKeys.forEach(dk => { peersDeletePatch[dk] = deleteField(); });
+          await setDoc(rosterRef, { peers: peersDeletePatch, updatedAt: Date.now() }, { merge: true });
+        } catch {}
+      }
+
+      showToast(`🧹 ${duplicateKeys.size} entri duplikat berhasil dibersihkan.`);
     }
 
     function updateStudentPreview() {
@@ -1988,6 +2123,13 @@
             lobbyRoster[key] = d;
             renderTeacherLoggedStudents();
             updateWaitStats();
+          } else if (d.type === "KICK_STUDENT" && state.role === "student") {
+            if (d.targetId === clientId || (!d.targetId && d.targetName && d.targetName === state.name)) {
+              delete lobbyRoster[clientId];
+              delete remotePeers[clientId];
+              exitToLobby();
+              showToast("⚠️ Anda dikeluarkan dari room oleh guru.");
+            }
           } else if (d.type === "SET_SUBJECT" && state.role === "student") {
             applyRemoteSubjectChange(d.subject);
           } else if (d.type === "SYNC_QUIZ_BANK" && d.subject && Array.isArray(d.questions)) {
@@ -3560,94 +3702,94 @@
       trees.forEach(t => {
         ctx.save(); ctx.translate(t.x, t.y); ctx.scale(t.scale, t.scale);
         ctx.fillStyle = "#78350f"; ctx.fillRect(-6, 0, 12, 24);
-        ctx.fillStyle = t.type === "pine" ? "#15803d" : "#166534"; ctx.beginPath(); ctx.arc(0, -16, 26, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = t.type === "pine" ? "#15803d" : "#166534"; ctx.beginPath(); ctx.arc(0, -10, 26, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = t.type === "pine" ? "#22c55e" : "#16a34a"; ctx.beginPath(); ctx.arc(-7, -14, 17, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       });
 
-      bots.forEach((b, i) => {
-        const dist = Math.hypot(player.x - b.x, player.y - b.y);
-        drawCharacter(b.x, b.y, b.skin, b.name, nowMs * 0.0095 + (b.phase || i), true, b.facing || 1, b.role === "teacher", dist, b.gender || "male", false, b.customColor, b.emoticon);
-      });
-
+      bots.forEach(b => drawCharacter(b.x, b.y, b.skin || "sd_standard", b.name, nowMs * 0.008 + b.phase, true, b.facing || 1, b.role === "teacher", null, b.gender || "male", false, b.customColor, b.emoticon || "smile"));
       Object.values(remotePeers).forEach(rp => {
-        if ((rp.clientId && rp.clientId === clientId) || rp.insideBuilding) return;
-        const dist = Math.hypot(player.x - rp.x, player.y - rp.y);
-        drawCharacter(rp.x, rp.y, rp.skin, rp.name, rp.walkPhase || nowMs * 0.0095, !!rp.moving, rp.facing || 1, rp.role === "teacher", dist, rp.gender || "male", !!rp.micOn, rp.customColor, rp.emoticon);
+        if (!rp.insideBuilding && rp.name !== state.name) {
+          const distToMe = Math.hypot(rp.x - player.x, rp.y - player.y);
+          drawCharacter(rp.x, rp.y, rp.skin || "sd_standard", rp.name, rp.walkPhase || 0, !!rp.moving, rp.facing || 1, rp.role === "teacher", distToMe, rp.gender || "male", !!rp.micOn, rp.customColor, rp.emoticon || "smile");
+        }
       });
 
       drawCharacter(player.x, player.y, state.skin, state.name, player.walkPhase, player.moving, player.facing, state.role === "teacher", null, state.gender, state.micOn, state.customColor, state.emoticon);
       drawCompassArrow();
 
       birds.forEach(bd => {
-        const flap = Math.sin(bd.wing) * 4;
         ctx.save(); ctx.translate(bd.x, bd.y); ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(-7, flap); ctx.quadraticCurveTo(-3, -3, 0, 0); ctx.quadraticCurveTo(3, -3, 7, flap); ctx.stroke();
+        const flap = Math.sin(bd.wing) * 5;
+        ctx.beginPath(); ctx.moveTo(-7, flap); ctx.quadraticCurveTo(-3, -4, 0, 0); ctx.quadraticCurveTo(3, -4, 7, flap); ctx.stroke();
         ctx.restore();
       });
 
-      ctx.restore();
-
       if (state.isNight) {
-        const grad = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, 95, canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height) * 0.56);
-        grad.addColorStop(0, "rgba(2, 6, 23, 0.22)"); grad.addColorStop(1, "rgba(2, 6, 23, 0.86)");
-        ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "rgba(2, 6, 23, 0.56)"; ctx.fillRect(camX, camY, viewW, viewH);
+        const grad = ctx.createRadialGradient(player.x, player.y, 40, player.x, player.y, 260);
+        grad.addColorStop(0, "rgba(254, 249, 195, 0.22)"); grad.addColorStop(0.55, "rgba(2, 6, 23, 0.05)"); grad.addColorStop(1, "rgba(2, 6, 23, 0.72)");
+        ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(player.x, player.y, 260, 0, Math.PI * 2); ctx.fill();
       }
 
+      ctx.restore();
       drawMinimap();
     }
 
     function gameLoop(now) {
-      update(now);
-      render();
-      if (state.running) requestAnimationFrame(gameLoop);
+      if (!state.running) return;
+      update(now); render();
+      requestAnimationFrame(gameLoop);
     }
 
-    let toastTimeout = null;
+    let toastTimer;
     function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.remove("hidden");
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => t.classList.add("hidden"), 3400);
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.remove("hidden"); el.style.opacity = "1";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.classList.add("hidden"), 250); }, 2500);
     }
 
     window.switchRole = switchRole;
-    window.toggleCloudConfigBox = toggleCloudConfigBox;
-    window.applyFirebaseConfigFromUI = applyFirebaseConfigFromUI;
-    window.clearFirebaseConfigFromUI = clearFirebaseConfigFromUI;
-    window.updateStudentPreview = updateStudentPreview;
-    window.onStudentRoomInput = onStudentRoomInput;
     window.proceedStudentLobby = proceedStudentLobby;
-    window.refreshTeacherRoomSync = refreshTeacherRoomSync;
+    window.copyStudentLink = copyStudentLink;
+    window.startAsTeacher = startAsTeacher;
+    window.enterArena = enterArena;
+    window.exitToLobby = exitToLobby;
+    window.toggleBoat = toggleBoat;
+    window.handleGrandmaOption = handleGrandmaOption;
+    window.interactAction = interactAction;
+    window.openLocationQuiz = openLocationQuiz;
+    window.closeQuizModal = closeQuizModal;
+    window.openCostumeModal = openCostumeModal;
+    window.closeCostumeModal = closeCostumeModal;
+    window.openLiveScoreModal = openLiveScoreModal;
+    window.renderLiveScoreTable = renderLiveScoreTable;
+    window.closeLiveScoreModal = closeLiveScoreModal;
+    window.openRegionModal = openRegionModal;
+    window.closeRegionModal = closeRegionModal;
+    window.toggleDayNight = toggleDayNight;
+    window.teleportToStudent = teleportToStudent;
+    window.spawnBonusEvent = spawnBonusEvent;
+    window.endMatch = endMatch;
+    window.downloadRecapCSV = downloadRecapCSV;
+    window.toggleMusic = toggleMusic;
+    window.toggleMic = toggleMic;
+    window.toggleMinimap = toggleMinimap;
     window.onTeacherSubjectChange = onTeacherSubjectChange;
     window.saveQuestionItem = saveQuestionItem;
     window.startEditQuestion = startEditQuestion;
     window.cancelEditQuestion = cancelEditQuestion;
     window.deleteQuestionItem = deleteQuestionItem;
     window.resetQuestionsToDefault = resetQuestionsToDefault;
-    window.copyStudentLink = copyStudentLink;
-    window.startAsTeacher = startAsTeacher;
-    window.enterArena = enterArena;
-    window.exitToLobby = exitToLobby;
-    window.toggleMinimap = toggleMinimap;
-    window.openRegionModal = openRegionModal;
-    window.closeRegionModal = closeRegionModal;
-    window.openLiveScoreModal = openLiveScoreModal;
-    window.renderLiveScoreTable = renderLiveScoreTable;
-    window.closeLiveScoreModal = closeLiveScoreModal;
-    window.toggleMic = toggleMic;
-    window.toggleMusic = toggleMusic;
-    window.toggleDayNight = toggleDayNight;
-    window.teleportToStudent = teleportToStudent;
-    window.spawnBonusEvent = spawnBonusEvent;
-    window.endMatch = endMatch;
-    window.toggleBoat = toggleBoat;
-    window.handleGrandmaOption = handleGrandmaOption;
-    window.interactAction = interactAction;
-    window.openLocationQuiz = openLocationQuiz;
-    window.closeQuizModal = closeQuizModal;
-    window.closeCostumeModal = closeCostumeModal;
-    window.downloadRecapCSV = downloadRecapCSV;
+    window.kickStudentEntry = kickStudentEntry;
+    window.cleanDuplicateStudents = cleanDuplicateStudents;
+    window.updateStudentPreview = updateStudentPreview;
+    window.onStudentRoomInput = onStudentRoomInput;
+    window.refreshTeacherRoomSync = refreshTeacherRoomSync;
+    window.toggleCloudConfigBox = toggleCloudConfigBox;
+    window.applyFirebaseConfigFromUI = applyFirebaseConfigFromUI;
+    window.clearFirebaseConfigFromUI = clearFirebaseConfigFromUI;
 
     initLobby();
   </script>
