@@ -237,7 +237,7 @@
         <div class="row">
           <div>
             <label>1. Pengisian Nama Murid</label>
-            <input id="stuName" placeholder="Contoh: Raka Kelas 6C" value="Raka 6C" />
+            <input id="stuName" placeholder="Ketik nama lengkap murid..." value="" />
           </div>
           <div>
             <label>2. Kode Login Room</label>
@@ -398,7 +398,7 @@
       <h1>⏳ Ruang Tunggu Kelas 6C</h1>
       <p class="sub" id="waitInfo">Room: 6C-JUARA • Menunggu Pak M. Syukri Harahap, S.Pd. menekan tombol Mulai...</p>
       <div id="waitRoomStats" style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:9px; margin-bottom:10px; font-size:0.79rem; color:#fde047;">
-        📡 Status Room: Menunggu Guru • Peserta Terhubung: <span id="waitPeerCount">1</span> perangkat
+        📡 Status Room: Ruang Tunggu • Peserta Terhubung: <span id="waitPeerCount">1</span> perangkat
       </div>
       <div id="waitTaskCard" style="background:#1e293b; padding:12px; border-radius:12px; margin:10px 0; font-size:0.8rem; text-align:left; line-height:1.45;">
         📘 <b>Mapel Aktif: <span id="waitSubjName" style="color:var(--accent);">Bahasa Indonesia</span></b><br/>
@@ -770,7 +770,7 @@
       gender: "male",
       customColor: "#ef4444",
       emoticon: "smile",
-      name: "Raka 6C",
+      name: "",
       room: "6C-JUARA",
       subject: "Bahasa_Indo",
       skin: "sd_standard",
@@ -1093,7 +1093,15 @@
             showToast(state.isNight ? "🌙 Guru mengubah ke Mode Malam!" : "☀️ Guru mengubah ke Mode Siang!");
           }
         }
-        if (data.matchStarted === true && data.matchEnded !== true && state.role === "student" && !state.running && !state.matchEnded) {
+        if (
+          data.matchStarted === true &&
+          data.matchEnded !== true &&
+          data.activeTeacherId &&
+          state.role === "student" &&
+          !state.running &&
+          !state.matchEnded &&
+          !document.getElementById("waitScreen").classList.contains("hidden")
+        ) {
           state.timeLeft = data.timeLeft || 720;
           state.matchStarted = true;
           state.matchEnded = false;
@@ -2026,14 +2034,22 @@
     }
 
     function proceedStudentLobby() {
+      const typedName = document.getElementById("stuName").value.trim();
+      if (!typedName) {
+        showToast("⚠️ Silakan isi nama murid terlebih dahulu sebelum masuk ke ruang tunggu.");
+        document.getElementById("stuName").focus();
+        return;
+      }
+
       state.role = "student";
-      state.name = document.getElementById("stuName").value.trim() || "Murid 6C";
+      state.name = typedName;
       state.room = document.getElementById("stuRoom").value.trim() || "6C-JUARA";
       state.gender = document.getElementById("stuGender").value || "male";
       state.customColor = document.getElementById("stuColor").value || "#ef4444";
       state.emoticon = document.getElementById("stuEmot").value || "smile";
       state.skin = "sd_standard";
       state.ownedSkins = ["sd_standard"];
+      state.running = false;
       state.matchEnded = false;
 
       hydrateFromLocalRoomSnapshot(state.room);
@@ -2221,11 +2237,14 @@
             QUIZ_BANK[d.subject] = d.questions;
             persistCustomQuizBank();
             updateQuestUI();
-          } else if (d.type === "START_MATCH" && state.role === "student") {
-            if (d.activeTeacherId) {
-              activeTeacherSessionId = d.activeTeacherId;
-              pruneDuplicateTeachers(d.activeTeacherId);
-            }
+          } else if (
+            d.type === "START_MATCH" &&
+            d.activeTeacherId &&
+            state.role === "student" &&
+            !document.getElementById("waitScreen").classList.contains("hidden")
+          ) {
+            activeTeacherSessionId = d.activeTeacherId;
+            pruneDuplicateTeachers(d.activeTeacherId);
             if (d.quizBank) {
               Object.keys(d.quizBank).forEach(k => { QUIZ_BANK[k] = d.quizBank[k]; });
               persistCustomQuizBank();
@@ -2427,14 +2446,8 @@
       }
       spawnTrashItems(32);
 
-      bots = [
-        { name: "Aisyah 6C", role: "student", gender: "female", customColor: "#ec4899", emoticon: "happy", subject: "IPAS", skin: "sd_standard", x: 2050, y: 2100, facing: 1, phase: 0, correctCount: 3, trashCount: 4, grandmaCount: 1, score: 135, quizScore: 75, bonusScore: 60 },
-        { name: "Bima 6C", role: "student", gender: "male", customColor: "#0ea5e9", emoticon: "cool", subject: "Akidah", skin: "anime_shinobi", x: 1000, y: 1080, facing: -1, phase: 1.7, correctCount: 2, trashCount: 2, grandmaCount: 0, score: 80, quizScore: 50, bonusScore: 30 },
-        { name: "Citra 6C", role: "student", gender: "female", customColor: "#10b981", emoticon: "smile", subject: "Tahfidz", skin: "avenger_iron", x: 3380, y: 1080, facing: 1, phase: 3.1, correctCount: 1, trashCount: 3, grandmaCount: 1, score: 105, quizScore: 30, bonusScore: 75 }
-      ];
-      if (state.role === "student") {
-        bots.push({ name: "Pak M. Syukri (Guru)", role: "teacher", gender: "male", customColor: "#f59e0b", emoticon: "smile", subject: "Guru", skin: "sd_standard", x: 2120, y: 2050, facing: 1, phase: 0.8, score: 0 });
-      }
+      // Karakter NPC anak-anak dan NPC tiruan dikosongkan sesuai permintaan
+      bots = [];
     }
 
     function spawnTrashItems(count) {
@@ -2846,12 +2859,19 @@
 
     let inspectIdx = 0;
     function teleportToStudent() {
-      if (bots.length === 0) return;
-      const target = bots[inspectIdx % bots.length];
+      const candidates = [
+        ...Object.values(remotePeers).filter(p => p.role === "student" && !p.insideBuilding),
+        ...bots.filter(b => b.role === "student")
+      ];
+      if (candidates.length === 0) {
+        showToast("ℹ️ Belum ada karakter murid aktif di arena untuk diperiksa.");
+        return;
+      }
+      const target = candidates[inspectIdx % candidates.length];
       inspectIdx++;
       state.insideBuilding = null; state.ridingBoat = null;
       player.x = target.x + 35; player.y = target.y;
-      showToast(`🔍 Memeriksa murid: ${target.name} (Poin: ${target.score})`);
+      showToast(`🔍 Memeriksa murid: ${target.name} (Poin: ${target.score || 0})`);
     }
 
     function spawnBonusEvent() {
@@ -3784,119 +3804,129 @@
       ctx.fillStyle = "#fde68a"; ctx.fillRect(SEA_X - 42, 0, 46, WORLD_H);
       ctx.fillStyle = "#0284c7"; ctx.fillRect(SEA_X + 4, 0, WORLD_W - SEA_X - 4, WORLD_H);
 
-      WATER_ISLAND_SPOTS.forEach(sp => {
-        ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r + 14, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#22c55e"; ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r + 6, 0, Math.PI * 2); ctx.fill();
-      });
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.25)"; ctx.lineWidth = 2;
+      for (let wy = 140; wy < WORLD_H - 120; wy += 240) {
+        for (let wx = SEA_X + 180; wx < WORLD_W - 140; wx += 340) {
+          const drift = Math.sin(nowMs * 0.002 + wy) * 14;
+          ctx.beginPath(); ctx.moveTo(wx + drift, wy); ctx.quadraticCurveTo(wx + 24 + drift, wy - 7, wx + 48 + drift, wy); ctx.stroke();
+        }
+      }
 
-      drawSidewalks();
-      drawParkingLot();
-      drawFoodStall();
-      drawSoccerField();
+      WATER_ISLAND_SPOTS.forEach(sp => {
+        ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r + 16, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#4ade80"; ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r + 8, 0, Math.PI * 2); ctx.fill();
+      });
 
       ctx.fillStyle = "#334155";
       ctx.fillRect(0, 2320, SEA_X - 28, 160);
       ctx.fillRect(2320, 0, 160, WORLD_H);
 
-      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3; ctx.setLineDash([18, 16]);
-      ctx.beginPath(); ctx.moveTo(0, 2400); ctx.lineTo(SEA_X - 28, 2400); ctx.moveTo(2400, 0); ctx.lineTo(2400, WORLD_H); ctx.stroke();
+      drawSidewalks();
+
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 4; ctx.setLineDash([28, 22]);
+      ctx.beginPath(); ctx.moveTo(0, 2400); ctx.lineTo(SEA_X - 30, 2400); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(2400, 0); ctx.lineTo(2400, WORLD_H); ctx.stroke();
       ctx.setLineDash([]);
 
       BRIDGES.forEach(br => {
-        ctx.fillStyle = "#92400e"; ctx.strokeStyle = "#451a03"; ctx.lineWidth = 2.5;
-        ctx.fillRect(br.x, br.y, br.w, br.h); ctx.strokeRect(br.x, br.y, br.w, br.h);
-        ctx.fillStyle = "#fef08a"; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("🌉 Jembatan", br.x + br.w / 2, br.y + br.h / 2 + 4);
+        ctx.fillStyle = "#92400e"; ctx.fillRect(br.x, br.y, br.w, br.h);
+        ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 3; ctx.strokeRect(br.x, br.y, br.w, br.h);
       });
 
-      ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 3;
+      drawParkingLot();
+      drawFoodStall();
+      drawSoccerField();
+
+      ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 3;
       ctx.fillRect(HOSPITAL.x, HOSPITAL.y, HOSPITAL.w, HOSPITAL.h); ctx.strokeRect(HOSPITAL.x, HOSPITAL.y, HOSPITAL.w, HOSPITAL.h);
-      ctx.fillStyle = "#dc2626"; ctx.fillRect(HOSPITAL.x + HOSPITAL.w / 2 - 10, HOSPITAL.y + 34, 20, 56); ctx.fillRect(HOSPITAL.x + HOSPITAL.w / 2 - 28, HOSPITAL.y + 52, 56, 20);
+      ctx.fillStyle = "#ef4444"; ctx.fillRect(HOSPITAL.x + HOSPITAL.w / 2 - 12, HOSPITAL.y + 34, 24, 68); ctx.fillRect(HOSPITAL.x + HOSPITAL.w / 2 - 34, HOSPITAL.y + 56, 68, 24);
       ctx.fillStyle = "#0f172a"; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("🏥 RUMAH SAKIT W-05", HOSPITAL.x + HOSPITAL.w / 2, HOSPITAL.y + HOSPITAL.h - 16);
-
-      ctx.fillStyle = "#854d0e"; ctx.fillRect(SEA_X - 28, 600, 32, 3800);
-      boats.forEach(b => {
-        ctx.save(); ctx.translate(b.x, b.y);
-        ctx.fillStyle = "#92400e"; ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.ellipse(0, 0, 28, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#f8fafc"; ctx.fillRect(-10, -14, 20, 8);
-        ctx.fillStyle = "#fff"; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText(`⛵ Kapal #${b.id}`, 0, -20); ctx.restore();
-      });
+      ctx.fillText("🏥 Rumah Sakit [W-05]", HOSPITAL.x + HOSPITAL.w / 2, HOSPITAL.y + HOSPITAL.h + 18);
 
       GUARD_POSTS.forEach(gp => {
-        ctx.save(); ctx.beginPath(); ctx.arc(gp.x, gp.y, gp.r, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(gp.x, gp.y, gp.r, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(16, 185, 129, 0.14)"; ctx.fill();
-        ctx.strokeStyle = "rgba(52, 211, 153, 0.65)"; ctx.lineWidth = 2; ctx.stroke();
-        ctx.fillStyle = "#fef08a"; ctx.fillRect(gp.x - 20, gp.y - 20, 40, 40);
+        ctx.strokeStyle = "#10b981"; ctx.lineWidth = 2; ctx.stroke();
         ctx.fillStyle = "#6ee7b7"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText(`🛡️ ${gp.label}`, gp.x, gp.y + 34); ctx.restore();
+        ctx.fillText(`🛡️ ${gp.label}`, gp.x, gp.y - 24);
       });
 
-      BUILDINGS.forEach(b => {
-        if (b.type === "mosque") drawMosque(b);
-        else drawDetailedHouse(b, nowMs);
+      ctx.fillStyle = "#78350f"; ctx.fillRect(SEA_X - 36, 550, 44, 3850);
+
+      boats.forEach(b => {
+        ctx.save(); ctx.translate(b.x, b.y);
+        ctx.fillStyle = "#92400e"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-36, -16); ctx.lineTo(36, -12); ctx.lineTo(44, 0); ctx.lineTo(36, 12); ctx.lineTo(-36, 16); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#f59e0b"; ctx.fillRect(-6, -10, 14, 20);
+        ctx.fillStyle = "#fff"; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(`⛵ Kapal #${b.id}`, 0, -24); ctx.restore();
       });
 
-      QUESTION_SPOTS.filter(sp => sp.indoor === null).forEach(sp => drawQuestionSpot(sp, nowMs));
+      BUILDINGS.forEach(b => b.type === "mosque" ? drawMosque(b) : drawDetailedHouse(b, nowMs));
 
-      trees.forEach(tr => {
-        ctx.save(); ctx.translate(tr.x, tr.y); ctx.scale(tr.scale, tr.scale);
-        ctx.fillStyle = "rgba(0,0,0,0.24)"; ctx.beginPath(); ctx.ellipse(4, 18, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#78350f"; ctx.fillRect(-5, 0, 10, 18);
-        if (tr.type === "pine") {
+      trees.forEach(t => {
+        ctx.save(); ctx.translate(t.x, t.y); ctx.scale(t.scale, t.scale);
+        ctx.fillStyle = "rgba(0,0,0,0.22)"; ctx.beginPath(); ctx.ellipse(2, 16, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#78350f"; ctx.fillRect(-4, 0, 8, 16);
+        if (t.type === "pine") {
           ctx.fillStyle = "#14532d";
-          ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(-20, -6); ctx.lineTo(20, -6); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(-18, -8); ctx.lineTo(18, -8); ctx.closePath(); ctx.fill();
           ctx.fillStyle = "#166534";
-          ctx.beginPath(); ctx.moveTo(0, -22); ctx.lineTo(-22, 6); ctx.lineTo(22, 6); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(0, -22); ctx.lineTo(-22, 5); ctx.lineTo(22, 5); ctx.closePath(); ctx.fill();
         } else {
-          ctx.fillStyle = "#166534"; ctx.beginPath(); ctx.arc(0, -10, 20, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "#22c55e"; ctx.beginPath(); ctx.arc(-5, -14, 14, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#166534"; ctx.beginPath(); ctx.arc(0, -10, 18, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#22c55e"; ctx.beginPath(); ctx.arc(-5, -14, 12, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       });
 
-      streetLamps.forEach(lamp => drawStreetLamp(lamp));
-
       birds.forEach(bd => {
-        ctx.save(); ctx.translate(bd.x, bd.y); ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2;
         const wy = Math.sin(bd.wing) * 5;
-        ctx.beginPath(); ctx.moveTo(-7, wy); ctx.quadraticCurveTo(-3, -4, 0, 0); ctx.quadraticCurveTo(3, -4, 7, wy); ctx.stroke();
-        ctx.restore();
+        ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(bd.x - 8, bd.y + wy); ctx.quadraticCurveTo(bd.x - 4, bd.y - 5, bd.x, bd.y); ctx.quadraticCurveTo(bd.x + 4, bd.y - 5, bd.x + 8, bd.y + wy); ctx.stroke();
       });
 
-      trashes.forEach(t => {
-        ctx.save(); ctx.translate(t.x, t.y);
-        ctx.fillStyle = "#f97316"; ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fff"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.fillText("♻️", 0, 4); ctx.restore();
+      trashes.forEach(tr => {
+        ctx.save(); ctx.translate(tr.x, tr.y);
+        ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#0f172a"; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center"; ctx.fillText("♻️", 0, 3.5); ctx.restore();
       });
 
       if (state.escortingGrandma) {
         ctx.save(); ctx.beginPath(); ctx.arc(grandma.dropOffX, grandma.dropOffY, 44, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(34, 197, 94, 0.25)"; ctx.fill();
+        ctx.fillStyle = "rgba(74, 222, 128, 0.25)"; ctx.fill();
         ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 3; ctx.stroke();
-        ctx.fillStyle = "#bbf7d0"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+        ctx.fillStyle = "#4ade80"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
         ctx.fillText("🎯 Tujuan Sebrangkan", grandma.dropOffX, grandma.dropOffY - 50); ctx.restore();
       }
 
-      drawCharacter(grandma.x, grandma.y, "sd_standard", grandma.needsHelp ? "👵 Nenek (Klik Sebrangkan!)" : "👵 Nenek", nowMs * 0.006, !grandma.needsHelp || state.escortingGrandma, grandma.facing, false, null, "female", false, "#d8b4fe", "smile");
+      ctx.save(); ctx.translate(grandma.x, grandma.y);
+      ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.ellipse(0, 17, 13, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#a855f7"; ctx.beginPath(); ctx.moveTo(-8, -6); ctx.lineTo(8, -6); ctx.lineTo(11, 14); ctx.lineTo(-11, 14); ctx.closePath(); ctx.fill(); ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = "#fed7aa"; ctx.beginPath(); ctx.arc(0, -15, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#e2e8f0"; ctx.beginPath(); ctx.arc(0, -17, 10, Math.PI, 0); ctx.fill();
+      ctx.strokeStyle = "#78350f"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(12 * grandma.facing, -2); ctx.lineTo(14 * grandma.facing, 16); ctx.stroke();
+      ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#f3e8ff";
+      ctx.fillText(grandma.needsHelp ? "👵 Nenek (Butuh Sebrangkan)" : "👵 Nenek", 0, -32); ctx.restore();
+
+      QUESTION_SPOTS.filter(sp => sp.indoor === null).forEach(sp => drawQuestionSpot(sp, nowMs));
 
       vehicles.forEach(v => {
         ctx.save(); ctx.translate(v.x, v.y);
-        if (v.vy !== 0) ctx.rotate(v.vy > 0 ? Math.PI / 2 : -Math.PI / 2);
-        else if (v.vx < 0) ctx.scale(-1, 1);
-
+        if (v.vy !== 0) ctx.rotate(Math.PI / 2);
+        if (v.vx < 0) ctx.scale(-1, 1);
         if (v.type === "car") {
           ctx.fillStyle = v.color; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.roundRect(-24, -12, 48, 24, 6); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = "#bae6fd"; ctx.fillRect(-10, -9, 16, 18);
-          ctx.fillStyle = "#0f172a"; ctx.fillRect(-18, -15, 10, 4); ctx.fillRect(8, -15, 10, 4); ctx.fillRect(-18, 11, 10, 4); ctx.fillRect(8, 11, 10, 4);
+          ctx.fillStyle = "#bae6fd"; ctx.fillRect(-10, -9, 18, 18);
+          ctx.fillStyle = "#111827"; ctx.fillRect(-18, -14, 10, 4); ctx.fillRect(8, -14, 10, 4); ctx.fillRect(-18, 10, 10, 4); ctx.fillRect(8, 10, 10, 4);
         } else {
-          ctx.fillStyle = "#1e293b"; ctx.beginPath(); ctx.arc(-13, 0, 5.5, 0, Math.PI * 2); ctx.arc(13, 0, 5.5, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = v.color; ctx.fillRect(-10, -4, 20, 8);
-          ctx.fillStyle = "#fed7aa"; ctx.beginPath(); ctx.arc(3, -3, 5, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(3, -4, 5.5, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = v.color; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(-16, -6, 32, 12, 4); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#111827"; ctx.beginPath(); ctx.arc(-11, 0, 5, 0, Math.PI * 2); ctx.arc(11, 0, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.arc(0, -6, 5, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       });
@@ -3905,12 +3935,16 @@
       sharks.forEach(s => drawShark(s));
 
       bots.forEach(b => {
-        drawCharacter(b.x, b.y, b.skin || "sd_standard", b.name, nowMs * 0.006 + b.phase, true, b.facing || 1, b.role === "teacher", null, b.gender || "male", false, b.customColor || null, b.emoticon || "smile");
+        const distToMe = Math.hypot(b.x - player.x, b.y - player.y);
+        const remMicDist = (b.micOn && distToMe <= MAX_HEAR_DIST) ? distToMe : null;
+        drawCharacter(b.x, b.y, b.skin, b.name, nowMs * 0.006, true, b.facing || 1, b.role === "teacher", remMicDist, b.gender || "male", !!b.micOn, b.customColor || null, b.emoticon || "smile");
       });
 
       Object.values(remotePeers).forEach(rp => {
         if (!rp.insideBuilding) {
-          drawCharacter(rp.x, rp.y, rp.skin || "sd_standard", rp.name, rp.walkPhase || 0, !!rp.moving, rp.facing || 1, rp.role === "teacher", Math.hypot(player.x - rp.x, player.y - rp.y), rp.gender || "male", !!rp.micOn, rp.customColor || null, rp.emoticon || "smile");
+          const distToMe = Math.hypot(rp.x - player.x, rp.y - player.y);
+          const remMicDist = (rp.micOn && distToMe <= MAX_HEAR_DIST) ? distToMe : null;
+          drawCharacter(rp.x, rp.y, rp.skin || "sd_standard", rp.name, rp.walkPhase || 0, !!rp.moving, rp.facing || 1, rp.role === "teacher", remMicDist, rp.gender || "male", !!rp.micOn, rp.customColor || null, rp.emoticon || "smile");
         }
       });
 
@@ -3921,31 +3955,33 @@
         nightPredators.forEach(pred => drawNightPredator(pred));
       }
 
-      drawCompassArrow();
+      streetLamps.forEach(lamp => drawStreetLamp(lamp));
       drawRegionPlaques();
+      drawCompassArrow();
+
       ctx.restore();
 
       if (state.isNight) {
-        ctx.fillStyle = "rgba(9, 13, 30, 0.42)";
+        ctx.fillStyle = "rgba(6, 10, 28, 0.44)";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        const sx = (player.x - camX) * zoom, sy = (player.y - camY) * zoom;
-        const grad = ctx.createRadialGradient(sx, sy, 48, sx, sy, 270);
-        grad.addColorStop(0, "rgba(255, 248, 210, 0.24)"); grad.addColorStop(1, "rgba(9, 13, 30, 0)");
-        ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(sx, sy, 270, 0, Math.PI * 2); ctx.fill();
       }
+
       drawMinimap();
     }
 
     function gameLoop(now) {
       if (!state.running) return;
-      update(now); render();
+      update(now);
+      render();
       requestAnimationFrame(gameLoop);
     }
 
     let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById("toast");
-      el.textContent = msg; el.classList.remove("hidden"); el.style.opacity = "1";
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      el.style.opacity = "1";
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         el.style.opacity = "0";
@@ -3953,15 +3989,15 @@
       }, 2800);
     }
 
-    window.toggleCloudConfigBox = toggleCloudConfigBox;
-    window.applyFirebaseConfigFromUI = applyFirebaseConfigFromUI;
-    window.clearFirebaseConfigFromUI = clearFirebaseConfigFromUI;
     window.switchRole = switchRole;
     window.proceedStudentLobby = proceedStudentLobby;
     window.copyStudentLink = copyStudentLink;
     window.startAsTeacher = startAsTeacher;
     window.enterArena = enterArena;
     window.exitToLobby = exitToLobby;
+    window.toggleCloudConfigBox = toggleCloudConfigBox;
+    window.applyFirebaseConfigFromUI = applyFirebaseConfigFromUI;
+    window.clearFirebaseConfigFromUI = clearFirebaseConfigFromUI;
     window.onTeacherSubjectChange = onTeacherSubjectChange;
     window.saveQuestionItem = saveQuestionItem;
     window.startEditQuestion = startEditQuestion;
@@ -3973,6 +4009,7 @@
     window.updateStudentPreview = updateStudentPreview;
     window.onStudentRoomInput = onStudentRoomInput;
     window.refreshTeacherRoomSync = refreshTeacherRoomSync;
+    window.toggleMinimap = toggleMinimap;
     window.openRegionModal = openRegionModal;
     window.closeRegionModal = closeRegionModal;
     window.toggleMic = toggleMic;
@@ -3992,7 +4029,6 @@
     window.openLiveScoreModal = openLiveScoreModal;
     window.renderLiveScoreTable = renderLiveScoreTable;
     window.closeLiveScoreModal = closeLiveScoreModal;
-    window.toggleMinimap = toggleMinimap;
 
     initLobby();
   </script>
