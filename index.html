@@ -405,6 +405,7 @@
         • ❓ Datangi simbol <b>❓</b> di wilayah peta lalu klik simbolnya untuk menjawab soal.
       </div>
       <button type="button" class="btn btn-primary" onclick="enterArena()">⚡ MASUK KE DUNIA SEKARANG</button>
+      <button type="button" class="btn btn-red" style="margin-top:8px;" onclick="exitToLobby()">🚪 Kembali ke Lobi</button>
     </div>
   </div>
 
@@ -438,6 +439,7 @@
       <button class="pill" style="cursor:pointer;" onclick="openLiveScoreModal()">📊 Data Nilai</button>
       <button class="pill" id="micPill" style="cursor:pointer;" onclick="toggleMic()">🎙️ <span id="micLabel">Mic: OFF</span></button>
       <button class="pill" style="cursor:pointer;" onclick="toggleMusic()">🎵 <span id="bgmLabel">Musik: ON</span></button>
+      <button class="pill" style="cursor:pointer; border-color:#ef4444; color:#fca5a5;" onclick="exitToLobby()">🚪 Keluar</button>
     </div>
 
     <div id="teacherPanel" class="teacher-bar hidden">
@@ -547,7 +549,8 @@
       </table>
       <div class="row" style="margin-top:12px;">
         <button class="btn btn-green" onclick="downloadRecapCSV()">📥 Unduh Rekap CSV</button>
-        <button class="btn btn-primary" onclick="location.reload()">🔄 Main Lagi / Lobi</button>
+        <button class="btn btn-blue" onclick="exitToLobby()">🏠 Kembali ke Lobi</button>
+        <button class="btn btn-primary" onclick="location.reload()">🔄 Muat Ulang</button>
       </div>
     </div>
   </div>
@@ -937,7 +940,7 @@
             const saved = localStorage.getItem(STORAGE_KEYS.FIREBASE_CFG);
             cfg = saved ? parseFirebaseConfigInput(saved) : EMBEDDED_FIREBASE_CFG;
           }
-        } catch (err) {
+        } catch {
           cfg = EMBEDDED_FIREBASE_CFG;
         }
       }
@@ -1047,12 +1050,13 @@
             showToast(state.isNight ? "🌙 Guru mengubah ke Mode Malam!" : "☀️ Guru mengubah ke Mode Siang!");
           }
         }
-        if (data.matchStarted && state.role === "student" && !state.running && !state.matchEnded) {
+        if (data.matchStarted === true && data.matchEnded !== true && state.role === "student" && !state.running && !state.matchEnded) {
           state.timeLeft = data.timeLeft || 720;
           state.matchStarted = true;
+          state.matchEnded = false;
           enterArena();
         }
-        if (data.matchEnded && state.running) {
+        if (data.matchEnded === true && state.running && !state.matchEnded) {
           state.matchEnded = true;
           endMatch(true);
         }
@@ -1545,19 +1549,25 @@
           showToast("🔇 Izin mikrofon ditolak/tidak tersedia. Suara tidak aktif.");
         }
       } else {
-        if (localMicStream) {
-          localMicStream.getTracks().forEach(track => { track.enabled = false; track.stop(); });
-          localMicStream = null;
-        }
-        Object.values(peerConnections).forEach(pc => {
-          pc.getSenders().forEach(sender => { try { pc.removeTrack(sender); } catch {} });
-        });
-        state.micOn = false;
-        document.getElementById("micLabel").textContent = "Mic: OFF";
-        document.getElementById("micPill").classList.remove("mic-active");
-        broadcastState({ type: "MIC_OFF", from: clientId, name: state.name });
+        stopLocalMic();
         showToast("🔇 Mikrofon DIMATIKAN. Suaramu sekarang tidak terdengar oleh siapa pun.");
       }
+    }
+
+    function stopLocalMic() {
+      if (localMicStream) {
+        localMicStream.getTracks().forEach(track => { track.enabled = false; track.stop(); });
+        localMicStream = null;
+      }
+      Object.values(peerConnections).forEach(pc => {
+        pc.getSenders().forEach(sender => { try { pc.removeTrack(sender); } catch {} });
+      });
+      state.micOn = false;
+      const micLbl = document.getElementById("micLabel");
+      const micPill = document.getElementById("micPill");
+      if (micLbl) micLbl.textContent = "Mic: OFF";
+      if (micPill) micPill.classList.remove("mic-active");
+      broadcastState({ type: "MIC_OFF", from: clientId, name: state.name });
     }
 
     function updateWaitStats() {
@@ -1815,6 +1825,7 @@
       state.emoticon = document.getElementById("stuEmot").value || "smile";
       state.skin = "sd_standard";
       state.ownedSkins = ["sd_standard"];
+      state.matchEnded = false;
 
       hydrateFromLocalRoomSnapshot(state.room);
       connectRoom(state.room);
@@ -1889,6 +1900,7 @@
     function enterArena() {
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("waitScreen").classList.add("hidden");
+      document.getElementById("recapModal").classList.add("hidden");
       document.getElementById("hud").classList.remove("hidden");
       document.getElementById("hudName").textContent = state.name;
       document.getElementById("hudRole").textContent = state.role === "teacher" ? "GURU" : getSubjectInfo(state.subject).short;
@@ -1896,6 +1908,7 @@
       updateQuestUI();
       if (state.role === "teacher") document.getElementById("teacherPanel").classList.remove("hidden");
       state.running = true;
+      state.matchEnded = false;
       buildWorld();
       initAudioEngine();
       const arenaPeer = {
@@ -1912,6 +1925,48 @@
       pushCloudPeerSnapshot(arenaPeer);
       broadcastState({ type: "MIC_HELLO", from: clientId, name: state.name });
       requestAnimationFrame(gameLoop);
+    }
+
+    function exitToLobby() {
+      if (quizAutoCloseTimer) { clearTimeout(quizAutoCloseTimer); quizAutoCloseTimer = null; }
+      state.running = false;
+      state.matchEnded = false;
+      state.insideBuilding = null;
+      state.ridingBoat = null;
+      state.escortingGrandma = false;
+      player.x = SPAWN_POINT.x;
+      player.y = SPAWN_POINT.y;
+      joyVec = { x: 0, y: 0 };
+
+      if (state.micOn || localMicStream) {
+        stopLocalMic();
+      }
+
+      document.getElementById("hud").classList.add("hidden");
+      document.getElementById("waitScreen").classList.add("hidden");
+      document.getElementById("quizModal").classList.add("hidden");
+      document.getElementById("costumeModal").classList.add("hidden");
+      document.getElementById("liveScoreModal").classList.add("hidden");
+      document.getElementById("regionModal").classList.add("hidden");
+      document.getElementById("recapModal").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+
+      const lobbyPeer = {
+        clientId,
+        name: state.name,
+        role: state.role,
+        gender: state.gender,
+        customColor: state.customColor,
+        emoticon: state.emoticon,
+        subject: state.subject,
+        status: "Di Lobi"
+      };
+      lobbyRoster[clientId] = lobbyPeer;
+      renderTeacherLoggedStudents();
+      updateWaitStats();
+      broadcastState({ type: "LOBBY_JOIN", ...lobbyPeer });
+      pushCloudPeerSnapshot(lobbyPeer);
+      showToast("🏠 Keluar ke lobi. Anda bisa memulai atau masuk room lagi.");
     }
 
     let activeRoomChannelName = null;
@@ -1957,7 +2012,7 @@
             if (state.isNight) { playGhostLaugh(); playPredatorRoar(); }
             const reason = d.auto ? "⏰ Siklus 4 menit:" : "👨‍🏫 Guru mengubah waktu:";
             showToast(state.isNight ? `${reason} 🌙 Mode Malam! Pocong, Harimau, Gajah & Dinosaurus keluar!` : `${reason} ☀️ Mode Siang! Semua ancaman malam menghilang.`);
-          } else if (d.type === "END_MATCH") {
+          } else if (d.type === "END_MATCH" && state.running) {
             endMatch(true);
           } else if (d.type === "POS") {
             const peerKey = d.clientId || d.name;
@@ -2157,11 +2212,12 @@
       }
     }
 
-    let audioCtx = null, bgmStep = 0, currentLocationName = "W-06: Pusat Kota & Pasar";
+    let audioCtx = null, bgmStep = 0, bgmTimerId = null, currentLocationName = "W-06: Pusat Kota & Pasar";
 
     function initAudioEngine() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      setInterval(() => {
+      if (bgmTimerId) return;
+      bgmTimerId = setInterval(() => {
         if (!state.running || !state.musicOn || !audioCtx) return;
         playBiomeNote();
       }, 540);
@@ -2575,7 +2631,7 @@
       state.matchEnded = true;
       if (!fromRemote && state.role === "teacher") {
         broadcastState({ type: "END_MATCH" });
-        pushCloudRoomUpdate({ matchEnded: true });
+        pushCloudRoomUpdate({ matchEnded: true, matchStarted: false });
       }
       const tbody = document.getElementById("recapBody");
       tbody.innerHTML = "";
@@ -3572,6 +3628,7 @@
     window.copyStudentLink = copyStudentLink;
     window.startAsTeacher = startAsTeacher;
     window.enterArena = enterArena;
+    window.exitToLobby = exitToLobby;
     window.toggleMinimap = toggleMinimap;
     window.openRegionModal = openRegionModal;
     window.closeRegionModal = closeRegionModal;
