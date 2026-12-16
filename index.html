@@ -229,11 +229,11 @@
       </div>
 
       <div class="tabs" id="roleTabs">
-        <div class="tab active" id="tabStudent" onclick="switchRole('student')">🎒 Masuk Murid</div>
-        <div class="tab" id="tabTeacher" onclick="switchRole('teacher')">👨‍🏫 Kontrol Guru</div>
+        <div class="tab active" id="tabTeacher" onclick="switchRole('teacher')">👨‍🏫 Kontrol Guru</div>
+        <div class="tab" id="tabStudent" onclick="switchRole('student')">🎒 Masuk Murid</div>
       </div>
 
-      <div id="studentForm">
+      <div id="studentForm" class="hidden">
         <div class="row">
           <div>
             <label>1. Pengisian Nama Murid</label>
@@ -282,7 +282,7 @@
         <button type="button" class="btn btn-primary" style="margin-top:12px;" onclick="proceedStudentLobby()">⏳ MASUK KE RUANG TUNGGU</button>
       </div>
 
-      <div id="teacherForm" class="hidden">
+      <div id="teacherForm">
         <div class="row">
           <div>
             <label>Nama Guru</label>
@@ -766,7 +766,7 @@
     let activeTeacherSessionId = null;
 
     let state = {
-      role: "student",
+      role: "teacher",
       gender: "male",
       customColor: "#ef4444",
       emoticon: "smile",
@@ -1987,6 +1987,9 @@
         document.getElementById("roleTabs").style.display = "none";
         document.getElementById("teacherForm").classList.add("hidden");
         switchRole("student");
+      } else {
+        studentLocked = false;
+        switchRole("teacher");
       }
 
       const activeRoom = (roomParam || document.getElementById("teaRoom").value || "6C-JUARA").trim();
@@ -3773,179 +3776,164 @@
 
       MOUNTAINS.forEach(mt => drawMountain(mt));
 
-      ctx.fillStyle = "#fde68a"; ctx.fillRect(SEA_X - 32, 0, 48, WORLD_H);
-      ctx.fillStyle = "#0284c7"; ctx.fillRect(SEA_X + 16, 0, WORLD_W - SEA_X - 16, WORLD_H);
-
-      ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 2;
-      for (let wy = 120; wy < WORLD_H; wy += 190) {
-        const waveShift = Math.sin(nowMs * 0.002 + wy * 0.01) * 16;
-        ctx.beginPath(); ctx.moveTo(SEA_X + 90 + waveShift, wy); ctx.lineTo(SEA_X + 260 + waveShift, wy); ctx.stroke();
-      }
-
       ctx.fillStyle = "#0369a1"; ctx.beginPath(); ctx.arc(LAKE.x, LAKE.y, LAKE.r, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 7; ctx.stroke();
+      ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 10; ctx.stroke();
+
       drawLakeBridge();
 
+      ctx.fillStyle = "#fde68a"; ctx.fillRect(SEA_X - 42, 0, 46, WORLD_H);
+      ctx.fillStyle = "#0284c7"; ctx.fillRect(SEA_X + 4, 0, WORLD_W - SEA_X - 4, WORLD_H);
+
       WATER_ISLAND_SPOTS.forEach(sp => {
-        ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r + 16, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#22c55e"; ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r + 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r + 14, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#22c55e"; ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r + 6, 0, Math.PI * 2); ctx.fill();
       });
 
-      drawSoccerField(); drawParkingLot(); drawFoodStall(); drawSidewalks();
+      drawSidewalks();
+      drawParkingLot();
+      drawFoodStall();
+      drawSoccerField();
 
       ctx.fillStyle = "#334155";
       ctx.fillRect(0, 2320, SEA_X - 28, 160);
       ctx.fillRect(2320, 0, 160, WORLD_H);
 
-      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3; ctx.setLineDash([22, 18]);
-      ctx.beginPath(); ctx.moveTo(40, 2400); ctx.lineTo(SEA_X - 40, 2400); ctx.moveTo(2400, 40); ctx.lineTo(2400, WORLD_H - 40); ctx.stroke();
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3; ctx.setLineDash([18, 16]);
+      ctx.beginPath(); ctx.moveTo(0, 2400); ctx.lineTo(SEA_X - 28, 2400); ctx.moveTo(2400, 0); ctx.lineTo(2400, WORLD_H); ctx.stroke();
       ctx.setLineDash([]);
 
       BRIDGES.forEach(br => {
-        ctx.fillStyle = "#92400e"; ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 2.5;
+        ctx.fillStyle = "#92400e"; ctx.strokeStyle = "#451a03"; ctx.lineWidth = 2.5;
         ctx.fillRect(br.x, br.y, br.w, br.h); ctx.strokeRect(br.x, br.y, br.w, br.h);
         ctx.fillStyle = "#fef08a"; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("Jembatan", br.x + br.w / 2, br.y - 6);
+        ctx.fillText("🌉 Jembatan", br.x + br.w / 2, br.y + br.h / 2 + 4);
       });
 
-      ctx.fillStyle = "#cbd5e1"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 3;
+      ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 3;
       ctx.fillRect(HOSPITAL.x, HOSPITAL.y, HOSPITAL.w, HOSPITAL.h); ctx.strokeRect(HOSPITAL.x, HOSPITAL.y, HOSPITAL.w, HOSPITAL.h);
-      ctx.fillStyle = "#ef4444"; ctx.fillRect(HOSPITAL.x + HOSPITAL.w / 2 - 10, HOSPITAL.y + 22, 20, 56);
-      ctx.fillRect(HOSPITAL.x + HOSPITAL.w / 2 - 28, HOSPITAL.y + 40, 56, 20);
-      ctx.fillStyle = "#0f172a"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("🏥 RUMAH SAKIT [W-05]", HOSPITAL.x + HOSPITAL.w / 2, HOSPITAL.y + HOSPITAL.h + 16);
+      ctx.fillStyle = "#dc2626"; ctx.fillRect(HOSPITAL.x + HOSPITAL.w / 2 - 10, HOSPITAL.y + 34, 20, 56); ctx.fillRect(HOSPITAL.x + HOSPITAL.w / 2 - 28, HOSPITAL.y + 52, 56, 20);
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("🏥 RUMAH SAKIT W-05", HOSPITAL.x + HOSPITAL.w / 2, HOSPITAL.y + HOSPITAL.h - 16);
 
-      ctx.fillStyle = "#78350f"; ctx.fillRect(SEA_X - 24, 520, 48, 3950);
-      ctx.fillStyle = "#f8fafc"; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("⚓ PELABUHAN W-08", SEA_X - 24, 500);
-
+      ctx.fillStyle = "#854d0e"; ctx.fillRect(SEA_X - 28, 600, 32, 3800);
       boats.forEach(b => {
         ctx.save(); ctx.translate(b.x, b.y);
-        ctx.fillStyle = "#9a3412"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(-36, 0); ctx.lineTo(-22, 16); ctx.lineTo(26, 16); ctx.lineTo(42, 0); ctx.lineTo(26, -16); ctx.lineTo(-22, -16); ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#fef3c7"; ctx.fillRect(-10, -10, 22, 20);
-        ctx.fillStyle = "#ffffff"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText(`⛵ Kapal #${b.id}`, 0, -24); ctx.restore();
+        ctx.fillStyle = "#92400e"; ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(0, 0, 28, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#f8fafc"; ctx.fillRect(-10, -14, 20, 8);
+        ctx.fillStyle = "#fff"; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(`⛵ Kapal #${b.id}`, 0, -20); ctx.restore();
       });
 
-      birds.forEach(bd => {
-        const flap = Math.sin(bd.wing) * 5;
-        ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(bd.x - 7, bd.y - flap); ctx.quadraticCurveTo(bd.x - 3, bd.y - 5, bd.x, bd.y);
-        ctx.quadraticCurveTo(bd.x + 3, bd.y - 5, bd.x + 7, bd.y - flap); ctx.stroke();
+      GUARD_POSTS.forEach(gp => {
+        ctx.save(); ctx.beginPath(); ctx.arc(gp.x, gp.y, gp.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(16, 185, 129, 0.14)"; ctx.fill();
+        ctx.strokeStyle = "rgba(52, 211, 153, 0.65)"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = "#fef08a"; ctx.fillRect(gp.x - 20, gp.y - 20, 40, 40);
+        ctx.fillStyle = "#6ee7b7"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(`🛡️ ${gp.label}`, gp.x, gp.y + 34); ctx.restore();
       });
 
-      trees.forEach(t => {
-        ctx.save(); ctx.translate(t.x, t.y); ctx.scale(t.scale, t.scale);
-        ctx.fillStyle = "#78350f"; ctx.fillRect(-4, 0, 8, 16);
-        if (t.type === "pine") {
+      BUILDINGS.forEach(b => {
+        if (b.type === "mosque") drawMosque(b);
+        else drawDetailedHouse(b, nowMs);
+      });
+
+      QUESTION_SPOTS.filter(sp => sp.indoor === null).forEach(sp => drawQuestionSpot(sp, nowMs));
+
+      trees.forEach(tr => {
+        ctx.save(); ctx.translate(tr.x, tr.y); ctx.scale(tr.scale, tr.scale);
+        ctx.fillStyle = "rgba(0,0,0,0.24)"; ctx.beginPath(); ctx.ellipse(4, 18, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#78350f"; ctx.fillRect(-5, 0, 10, 18);
+        if (tr.type === "pine") {
+          ctx.fillStyle = "#14532d";
+          ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(-20, -6); ctx.lineTo(20, -6); ctx.closePath(); ctx.fill();
           ctx.fillStyle = "#166534";
-          ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(-16, -8); ctx.lineTo(16, -8); ctx.closePath(); ctx.fill();
-          ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(-19, 4); ctx.lineTo(19, 4); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(0, -22); ctx.lineTo(-22, 6); ctx.lineTo(22, 6); ctx.closePath(); ctx.fill();
         } else {
-          ctx.fillStyle = "#16a34a"; ctx.beginPath(); ctx.arc(0, -10, 17, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "#22c55e"; ctx.beginPath(); ctx.arc(-6, -15, 11, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#166534"; ctx.beginPath(); ctx.arc(0, -10, 20, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#22c55e"; ctx.beginPath(); ctx.arc(-5, -14, 14, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       });
 
-      BUILDINGS.forEach(b => { if (b.type === "mosque") drawMosque(b); else drawDetailedHouse(b, nowMs); });
+      streetLamps.forEach(lamp => drawStreetLamp(lamp));
 
-      GUARD_POSTS.forEach(gp => {
-        ctx.beginPath(); ctx.arc(gp.x, gp.y, gp.r, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(16, 185, 129, 0.14)"; ctx.fill();
-        ctx.strokeStyle = "rgba(16, 185, 129, 0.55)"; ctx.lineWidth = 2; ctx.stroke();
-        ctx.fillStyle = "#a7f3d0"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText(`🛡️ ${gp.label}`, gp.x, gp.y - 18);
+      birds.forEach(bd => {
+        ctx.save(); ctx.translate(bd.x, bd.y); ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2;
+        const wy = Math.sin(bd.wing) * 5;
+        ctx.beginPath(); ctx.moveTo(-7, wy); ctx.quadraticCurveTo(-3, -4, 0, 0); ctx.quadraticCurveTo(3, -4, 7, wy); ctx.stroke();
+        ctx.restore();
       });
 
-      streetLamps.forEach(lamp => drawStreetLamp(lamp));
-      QUESTION_SPOTS.filter(sp => sp.indoor === null).forEach(sp => drawQuestionSpot(sp, nowMs));
-
-      trashes.forEach(tr => {
-        ctx.fillStyle = "#10b981"; ctx.beginPath(); ctx.arc(tr.x, tr.y, 10, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fff"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("♻️", tr.x, tr.y - 13);
+      trashes.forEach(t => {
+        ctx.save(); ctx.translate(t.x, t.y);
+        ctx.fillStyle = "#f97316"; ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.fillText("♻️", 0, 4); ctx.restore();
       });
 
       if (state.escortingGrandma) {
         ctx.save(); ctx.beginPath(); ctx.arc(grandma.dropOffX, grandma.dropOffY, 44, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(74, 222, 128, 0.25)"; ctx.fill();
+        ctx.fillStyle = "rgba(34, 197, 94, 0.25)"; ctx.fill();
         ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 3; ctx.stroke();
-        ctx.fillStyle = "#4ade80"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+        ctx.fillStyle = "#bbf7d0"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
         ctx.fillText("🎯 Tujuan Sebrangkan", grandma.dropOffX, grandma.dropOffY - 50); ctx.restore();
       }
 
-      ctx.save(); ctx.translate(grandma.x, grandma.y);
-      ctx.scale(grandma.facing || 1, 1);
-      ctx.fillStyle = "#9333ea"; ctx.beginPath(); ctx.arc(0, -14, 10, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#fbcfe8"; ctx.beginPath(); ctx.arc(0, -13, 7.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#c084fc"; ctx.fillRect(-8, -4, 16, 18);
-      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(10, -4); ctx.lineTo(13, 15); ctx.stroke();
-      ctx.restore();
-      ctx.fillStyle = grandma.needsHelp ? "#fde047" : "#e2e8f0"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText(state.escortingGrandma ? "👵 Gandeng Nenek..." : (grandma.needsHelp ? "👵 Nenek (Klik Sebrangkan)" : "👵 Nenek"), grandma.x, grandma.y - 28);
+      drawCharacter(grandma.x, grandma.y, "sd_standard", grandma.needsHelp ? "👵 Nenek (Klik Sebrangkan!)" : "👵 Nenek", nowMs * 0.006, !grandma.needsHelp || state.escortingGrandma, grandma.facing, false, null, "female", false, "#d8b4fe", "smile");
 
       vehicles.forEach(v => {
         ctx.save(); ctx.translate(v.x, v.y);
+        if (v.vy !== 0) ctx.rotate(v.vy > 0 ? Math.PI / 2 : -Math.PI / 2);
+        else if (v.vx < 0) ctx.scale(-1, 1);
+
         if (v.type === "car") {
           ctx.fillStyle = v.color; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2;
-          if (Math.abs(v.vx) > Math.abs(v.vy)) {
-            ctx.fillRect(-24, -13, 48, 26); ctx.strokeRect(-24, -13, 48, 26);
-            ctx.fillStyle = "#bae6fd"; ctx.fillRect(-10, -10, 18, 20);
-          } else {
-            ctx.fillRect(-13, -24, 26, 48); ctx.strokeRect(-13, -24, 26, 48);
-            ctx.fillStyle = "#bae6fd"; ctx.fillRect(-10, -10, 20, 18);
-          }
+          ctx.beginPath(); ctx.roundRect(-24, -12, 48, 24, 6); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#bae6fd"; ctx.fillRect(-10, -9, 16, 18);
+          ctx.fillStyle = "#0f172a"; ctx.fillRect(-18, -15, 10, 4); ctx.fillRect(8, -15, 10, 4); ctx.fillRect(-18, 11, 10, 4); ctx.fillRect(8, 11, 10, 4);
         } else {
-          ctx.fillStyle = "#0f172a"; ctx.fillRect(-11, -6, 22, 12);
-          ctx.fillStyle = v.color; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#1e293b"; ctx.beginPath(); ctx.arc(-13, 0, 5.5, 0, Math.PI * 2); ctx.arc(13, 0, 5.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = v.color; ctx.fillRect(-10, -4, 20, 8);
+          ctx.fillStyle = "#fed7aa"; ctx.beginPath(); ctx.arc(3, -3, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(3, -4, 5.5, Math.PI, 0); ctx.fill();
         }
         ctx.restore();
       });
 
-      sharks.forEach(s => drawShark(s));
       crocodiles.forEach(c => drawCrocodile(c));
+      sharks.forEach(s => drawShark(s));
 
-      bots.forEach(b => drawCharacter(b.x, b.y, b.skin || "sd_standard", b.name, nowMs * 0.004 + b.phase, true, b.facing || 1, b.role === "teacher", null, b.gender || "male", false, b.customColor, b.emoticon));
+      bots.forEach(b => {
+        drawCharacter(b.x, b.y, b.skin || "sd_standard", b.name, nowMs * 0.006 + b.phase, true, b.facing || 1, b.role === "teacher", null, b.gender || "male", false, b.customColor || null, b.emoticon || "smile");
+      });
+
       Object.values(remotePeers).forEach(rp => {
-        if (rp.insideBuilding === null && rp.x !== undefined && rp.y !== undefined) {
-          const distToMe = Math.hypot(player.x - rp.x, player.y - rp.y);
-          drawCharacter(rp.x, rp.y, rp.skin || "sd_standard", rp.name, rp.walkPhase || 0, !!rp.moving, rp.facing || 1, rp.role === "teacher", distToMe, rp.gender || "male", !!rp.micOn, rp.customColor, rp.emoticon);
+        if (!rp.insideBuilding) {
+          drawCharacter(rp.x, rp.y, rp.skin || "sd_standard", rp.name, rp.walkPhase || 0, !!rp.moving, rp.facing || 1, rp.role === "teacher", Math.hypot(player.x - rp.x, player.y - rp.y), rp.gender || "male", !!rp.micOn, rp.customColor || null, rp.emoticon || "smile");
         }
       });
 
       drawCharacter(player.x, player.y, state.skin, state.name, player.walkPhase, player.moving, player.facing, state.role === "teacher", null, state.gender, state.micOn, state.customColor, state.emoticon);
-      drawCompassArrow();
 
       if (state.isNight) {
         pocongs.forEach(p => drawPocong(p));
         nightPredators.forEach(pred => drawNightPredator(pred));
       }
 
+      drawCompassArrow();
       drawRegionPlaques();
+      ctx.restore();
 
       if (state.isNight) {
-        const grad = ctx.createRadialGradient(player.x, player.y, 65, player.x, player.y, 430);
-        grad.addColorStop(0, "rgba(2, 6, 23, 0.06)");
-        grad.addColorStop(0.55, "rgba(2, 6, 23, 0.52)");
-        grad.addColorStop(1, "rgba(2, 6, 23, 0.78)");
-        ctx.fillStyle = grad;
-        ctx.fillRect(camX - 100, camY - 100, viewW + 200, viewH + 200);
+        ctx.fillStyle = "rgba(9, 13, 30, 0.42)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const sx = (player.x - camX) * zoom, sy = (player.y - camY) * zoom;
+        const grad = ctx.createRadialGradient(sx, sy, 48, sx, sy, 270);
+        grad.addColorStop(0, "rgba(255, 248, 210, 0.24)"); grad.addColorStop(1, "rgba(9, 13, 30, 0)");
+        ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(sx, sy, 270, 0, Math.PI * 2); ctx.fill();
       }
-
-      ctx.restore();
       drawMinimap();
-    }
-
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg; el.classList.remove("hidden");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add("hidden"), 3000);
     }
 
     function gameLoop(now) {
@@ -3954,17 +3942,57 @@
       requestAnimationFrame(gameLoop);
     }
 
-    Object.assign(window, {
-      switchRole, proceedStudentLobby, copyStudentLink, startAsTeacher, enterArena, exitToLobby,
-      toggleBoat, handleGrandmaOption, interactAction, openLocationQuiz, closeQuizModal,
-      openCostumeModal, closeCostumeModal, toggleDayNight, teleportToStudent, spawnBonusEvent,
-      endMatch, downloadRecapCSV, toggleMusic, toggleMic, openLiveScoreModal, closeLiveScoreModal,
-      renderLiveScoreTable, toggleMinimap, onTeacherSubjectChange, saveQuestionItem,
-      startEditQuestion, cancelEditQuestion, deleteQuestionItem, resetQuestionsToDefault,
-      kickStudentEntry, cleanDuplicateStudents, onStudentRoomInput, refreshTeacherRoomSync,
-      openRegionModal, closeRegionModal, toggleCloudConfigBox, applyFirebaseConfigFromUI,
-      clearFirebaseConfigFromUI
-    });
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.remove("hidden"); el.style.opacity = "1";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.classList.add("hidden"), 250);
+      }, 2800);
+    }
+
+    window.toggleCloudConfigBox = toggleCloudConfigBox;
+    window.applyFirebaseConfigFromUI = applyFirebaseConfigFromUI;
+    window.clearFirebaseConfigFromUI = clearFirebaseConfigFromUI;
+    window.switchRole = switchRole;
+    window.proceedStudentLobby = proceedStudentLobby;
+    window.copyStudentLink = copyStudentLink;
+    window.startAsTeacher = startAsTeacher;
+    window.enterArena = enterArena;
+    window.exitToLobby = exitToLobby;
+    window.onTeacherSubjectChange = onTeacherSubjectChange;
+    window.saveQuestionItem = saveQuestionItem;
+    window.startEditQuestion = startEditQuestion;
+    window.cancelEditQuestion = cancelEditQuestion;
+    window.deleteQuestionItem = deleteQuestionItem;
+    window.resetQuestionsToDefault = resetQuestionsToDefault;
+    window.kickStudentEntry = kickStudentEntry;
+    window.cleanDuplicateStudents = cleanDuplicateStudents;
+    window.updateStudentPreview = updateStudentPreview;
+    window.onStudentRoomInput = onStudentRoomInput;
+    window.refreshTeacherRoomSync = refreshTeacherRoomSync;
+    window.openRegionModal = openRegionModal;
+    window.closeRegionModal = closeRegionModal;
+    window.toggleMic = toggleMic;
+    window.toggleMusic = toggleMusic;
+    window.toggleDayNight = toggleDayNight;
+    window.teleportToStudent = teleportToStudent;
+    window.spawnBonusEvent = spawnBonusEvent;
+    window.endMatch = endMatch;
+    window.downloadRecapCSV = downloadRecapCSV;
+    window.toggleBoat = toggleBoat;
+    window.handleGrandmaOption = handleGrandmaOption;
+    window.interactAction = interactAction;
+    window.openLocationQuiz = openLocationQuiz;
+    window.closeQuizModal = closeQuizModal;
+    window.openCostumeModal = openCostumeModal;
+    window.closeCostumeModal = closeCostumeModal;
+    window.openLiveScoreModal = openLiveScoreModal;
+    window.renderLiveScoreTable = renderLiveScoreTable;
+    window.closeLiveScoreModal = closeLiveScoreModal;
+    window.toggleMinimap = toggleMinimap;
 
     initLobby();
   </script>
